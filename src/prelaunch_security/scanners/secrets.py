@@ -124,18 +124,24 @@ def scan_tracked_env(root: str | Path) -> list[dict[str, Any]]:
 # Synthetic example keys inside detector unit tests are fixtures, not credentials.
 # Mirrored in .gitleaks.toml so both scanners and gitleaks suppress the same path.
 SYNTHETIC_FIXTURE_PATHS = frozenset({"tests/test_scanners.py"})
+# Documented detector/catalog files contain secret *patterns* and prompt text, not credentials.
+# Matches the working-tree exclusions in run() so history and working-tree scans agree.
+HISTORY_ALLOWLIST_NAMES = frozenset({
+    "checks.json", "SECURITY_PROMPTS.md", "CHECKS_REFERENCE.md",
+    "build_catalog.py", "PDF_CONTENT_INVENTORY.md", "secrets.py",
+})
 DIFF_HEADER = re.compile(r"^diff --git a/.* b/(.+)$", re.MULTILINE)
 
 
 def _history_scan_text(diff: str) -> str:
-    """Exclude allowlisted synthetic fixture hunks while scanning every other diff hunk."""
+    """Exclude allowlisted detector/catalog/fixture hunks while scanning every other diff hunk."""
     matches = list(DIFF_HEADER.finditer(diff))
     if not matches:
         return diff
     parts: list[str] = []
     for i, m in enumerate(matches):
         path = m.group(1).strip()
-        if path in SYNTHETIC_FIXTURE_PATHS:
+        if path in SYNTHETIC_FIXTURE_PATHS or Path(path).name in HISTORY_ALLOWLIST_NAMES:
             continue
         end = matches[i + 1].start() if i + 1 < len(matches) else len(diff)
         parts.append(diff[m.start():end])

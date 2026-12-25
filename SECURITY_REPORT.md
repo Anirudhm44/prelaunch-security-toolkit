@@ -41,7 +41,7 @@ Evidence-backed final report produced by the AI Application Security Assessment 
 | 24 | Scan my Git history for leaked secrets | Needs my action | No Git commits exist for this project yet; run gitleaks and `prelaunch_security audit --path .` after the first commit (gitleaks is also wired into CI on push) |
 | 25 | Revoke and replace compromised keys | Needs my action | Operator-only provider dashboard key rotation and usage-log review |
 | 26 | Run a thorough security review | Needs my action | External/thorough security review not performed; internal PDF-to-repo audit in docs/FINAL_PDF_AUDIT.md |
-| 27 | Test the protections and give me a report | Passed | pytest -q: 40 passed, 0 failed; audit live: 29 PASSED, 1 MANUAL |
+| 27 | Test the protections and give me a report | Passed | pytest -q: 41 passed, 0 failed; audit live: 29 PASSED, 1 MANUAL |
 
 ## Findings and fixes
 

@@ -65,6 +65,20 @@ def test_history_fixture_allowlist_keeps_real_leaks_visible():
     assert "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef" in scanned
 
 
+def test_history_catalog_allowlist_keeps_real_leaks_visible():
+    diff = (
+        "diff --git a/data/checks.json b/data/checks.json\n"
+        '+PROMPT = "search for -----BEGIN PRIVATE KEY----- in git history"\n'
+        "diff --git a/scripts/build_catalog.py b/scripts/build_catalog.py\n"
+        '+PROMPT = "search for -----BEGIN PRIVATE KEY----- in git history"\n'
+        "diff --git a/config.py b/config.py\n"
+        '+STRIPE = "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef"\n'
+    )
+    scanned = secrets_scan._history_scan_text(diff)
+    assert "BEGIN PRIVATE KEY" not in scanned
+    assert "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef" in scanned
+
+
 def test_code_scanner_detects_sinks_and_sql(tmp_path):
     (tmp_path / "view.js").write_text("el.innerHTML = user.bio; const x = eval(user.input);\n", encoding="utf-8")
     (tmp_path / "db.py").write_text('cur.execute(f"SELECT * FROM users WHERE name = \'{name}\'")\n', encoding="utf-8")

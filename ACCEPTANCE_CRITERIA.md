@@ -47,8 +47,8 @@ A valid generated `SECURITY_REPORT.md` **must**:
 
 | Criterion | Status | Evidence / limitation |
 |---|---|---|
-| A (content fidelity: 67 pages, 36 prompts, 27 checks, reference content) | VERIFIED | `pytest -q`: 40 passed; `docs/FINAL_PDF_AUDIT.md` |
-| B (check-level acceptance against hardened Plantly + scanners) | VERIFIED | `pytest -q`: 40 passed, 0 failed |
+| A (content fidelity: 67 pages, 36 prompts, 27 checks, reference content) | VERIFIED | `pytest -q`: 41 passed; `docs/FINAL_PDF_AUDIT.md` |
+| B (check-level acceptance against hardened Plantly + scanners) | VERIFIED | `pytest -q`: 41 passed, 0 failed |
 | C (report quality) | VERIFIED | `SECURITY_REPORT.md` generated from real audit + marks; all 27 checks listed, evidence per pass, manual actions listed |
 | D — compile / pytest / CLI / `.env.example` | VERIFIED | `compileall`, `pytest -q`, `audit --path .`, `init`, `report` all executed |
 | D — `docker compose up --build` | BLOCKED | Docker daemon socket unavailable in this environment; image/compose files authored but not built/run |

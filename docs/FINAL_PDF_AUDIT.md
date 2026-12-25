@@ -45,7 +45,7 @@ Every one of the 67 pages has an explicit row in `docs/PDF_CONTENT_INVENTORY.md`
 | Command | Result |
 |---|---|
 | `python3 -m compileall -q src tests scripts` | Pass |
-| `PYTHONPATH=src python -m pytest -q` | **40 passed, 0 failed** |
+| `PYTHONPATH=src python -m pytest -q` | **41 passed, 0 failed** |
 | `PYTHONPATH=src python -m prelaunch_security audit --path . --no-history --no-rate-limit-probe` | 15 PASSED, 1 MANUAL (`21` registry advisory audit requires network/credentials) |
 | Local hardened Plantly + `PYTHONPATH=src python -m prelaunch_security audit --path . --no-history --url http://127.0.0.1:8765 --json` | **29 PASSED, 1 MANUAL** |
 | `bash scripts/check-exposed.sh http://127.0.0.1:8765` | PASS: 29/29 sensitive paths returned non-200 |
