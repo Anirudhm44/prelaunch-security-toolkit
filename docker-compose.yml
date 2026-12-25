@@ -1,0 +1,34 @@
+services:
+  toolkit:
+    build: .
+    image: prelaunch-security-toolkit:local
+    volumes:
+      - toolkit_state:/data
+      - ./:/target:ro
+    environment:
+      PRELAUNCH_STATE_DB: /data/state.db
+    command: ["audit", "--path", "/target", "--no-history"]
+    profiles: ["audit"]
+
+  plantly:
+    build: .
+    image: prelaunch-security-toolkit:local
+    command: ["serve-plantly", "--host", "0.0.0.0", "--port", "8765"]
+    ports:
+      - "8765:8765"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PLANTLY_DB_PATH: /data/plantly.db
+    volumes:
+      - plantly_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  toolkit_state:
+  plantly_data:

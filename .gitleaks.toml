@@ -1,0 +1,13 @@
+title = "AI Application Security Assessment Toolkit gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic detector test fixtures and non-credential documentation phrases only; mirrors SYNTHETIC_FIXTURE_PATHS in src/prelaunch_security/scanners/secrets.py"
+paths = [
+  '''tests/test_scanners.py''',
+]
+regexes = [
+  '''Argon2id/bcrypt/scrypt''',
+]

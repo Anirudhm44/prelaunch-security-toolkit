@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git/
+.gitignore
+.prelaunch-security/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+.pytest_cache/
+__pycache__/
+.venv/
+venv/
+*.pem
+*.key

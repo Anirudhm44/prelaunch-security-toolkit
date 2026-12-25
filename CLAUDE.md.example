@@ -1,0 +1,13 @@
+# AI coding rules (CLAUDE.md / .cursorrules example)
+
+Generated from PDF p. 65. Copy the security section into your project's AI rules file.
+
+## Standing security rules
+- Every API route / server action must call `requireUser()` (or `requireAdmin()` for admin routes) and validate input with a strict schema on the server.
+- Never use secret keys in client code or public-prefixed env variables; never print or paste secret values.
+- Never trust prices, totals, roles, user IDs or ownership from the client.
+- All new database tables need RLS policies / ownership checks; all queries must be parameterized.
+- Escape user text; never pass it to innerHTML / dangerouslySetInnerHTML / v-html / raw templates.
+- Verify webhook signatures over raw body before parsing JSON; fulfil only from verified webhooks.
+- Add a security test (Check 27) for every new protection.
+- Ask before adding packages, and verify they are real, maintained packages.

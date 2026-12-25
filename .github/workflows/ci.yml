@@ -1,0 +1,57 @@
+name: Security CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install frozen dev dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.lock
+      - name: Install toolkit (zero runtime dependencies)
+        run: python -m pip install --no-deps -e .
+      - name: Compile all Python sources
+        run: python -m compileall -q src tests scripts
+      - name: Check 27 — try-to-break-it security suite
+        run: python -m pytest -q
+      - name: Static toolkit audit (checks 02, 06, 07, 10, 11, 20, 21, 22, 23, 24)
+        run: python -m prelaunch_security audit --path . --json > audit-results.json
+      - name: Check 24 — full Git history secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: false
+      - name: Check 23 — exposed paths against local Plantly
+        run: |
+          export PLANTLY_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          export PLANTLY_WEBHOOK_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          python -m prelaunch_security serve-plantly --port 8765 >/tmp/plantly.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8765/api/health >/dev/null && break
+            sleep 0.3
+          done
+          bash scripts/check-exposed.sh http://127.0.0.1:8765
+      - name: Upload audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-results
+          path: audit-results.json
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container image
+        run: docker build -t prelaunch-security-toolkit:ci .

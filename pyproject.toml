@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prelaunch-security-toolkit"
+version = "1.0.0"
+description = "AI Application Security Assessment Toolkit: 27 checks, 36 prompts, executable verification and a hardened Plantly reference app"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "AI Application Security Assessment Toolkit Contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "pre-commit>=3.5"]
+
+[project.scripts]
+prelaunch-security = "prelaunch_security.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+prelaunch_security = ["data/checks.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
