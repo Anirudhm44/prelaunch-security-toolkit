@@ -5,10 +5,10 @@ Evidence-backed final report produced by the AI Application Security Assessment 
 ## Summary
 
 - Checks run: 27
-- Passed: 24
+- Passed: 25
 - Fixed & re-tested: 0
 - Still open: 0
-- Needs my action (manual/dashboard): 3
+- Needs my action (manual/dashboard): 2
 - Not applicable: 0
 
 ## All 27 checks
@@ -38,7 +38,7 @@ Evidence-backed final report produced by the AI Application Security Assessment 
 | 21 | Update vulnerable dependencies | Passed | Lockfile present: requirements.lock; CI workflow and Dependabot configuration present; registry advisory DB lookup not executed (static audit MANUAL: needs network/credentials) |
 | 22 | Remove unused packages | Passed | No obviously unused Python dependencies detected |
 | 23 | Check for exposed files | Passed | No sensitive files detected in public/build folders; .dockerignore excludes .env, .git and database files; scripts/check-exposed.sh covers all 29 PDF paths; All 29 sensitive paths returned non-200 |
-| 24 | Scan my Git history for leaked secrets | Needs my action | No Git commits exist for this project yet; run gitleaks and `prelaunch_security audit --path .` after the first commit (gitleaks is also wired into CI on push) |
+| 24 | Scan my Git history for leaked secrets | Passed | `gitleaks git --no-banner -v`: 2 commits scanned, no leaks found; `prelaunch_security audit --path .`: Check 24 PASSED; gitleaks wired into pre-commit and CI. Post-publication: enable GitHub secret scanning + push protection |
 | 25 | Revoke and replace compromised keys | Needs my action | Operator-only provider dashboard key rotation and usage-log review |
 | 26 | Run a thorough security review | Needs my action | External/thorough security review not performed; internal PDF-to-repo audit in docs/FINAL_PDF_AUDIT.md |
 | 27 | Test the protections and give me a report | Passed | pytest -q: 41 passed, 0 failed; audit live: 29 PASSED, 1 MANUAL |
@@ -77,15 +77,14 @@ Evidence-backed final report produced by the AI Application Security Assessment 
 
 ## Open items with risk and next step
 
-- **24 Scan my Git history for leaked secrets** (risk: CRITICAL): No Git commits exist for this project yet; run gitleaks and `prelaunch_security audit --path .` after the first commit (gitleaks is also wired into CI on push)
-- **25 Revoke and replace compromised keys** (risk: CRITICAL): Operator-only provider dashboard key rotation and usage-log review
+- **25 Revoke and replace compromised keys** (risk: CRITICAL): Operator-only provider dashboard key rotation and usage-log review (no compromised keys detected in this repo; remains an operator-only control for deployed apps)
 - **26 Run a thorough security review** (risk: REVIEW): External/thorough security review not performed; internal PDF-to-repo audit in docs/FINAL_PDF_AUDIT.md
 
 ## Manual actions only you can do
 
-- [ ] **24 Scan my Git history for leaked secrets**: No Git commits exist for this project yet; run gitleaks and `prelaunch_security audit --path .` after the first commit (gitleaks is also wired into CI on push)
 - [ ] **25 Revoke and replace compromised keys**: Operator-only provider dashboard key rotation and usage-log review
 - [ ] **26 Run a thorough security review**: External/thorough security review not performed; internal PDF-to-repo audit in docs/FINAL_PDF_AUDIT.md
+- [ ] **24 Post-publication hardening**: enable GitHub secret scanning and push protection on the public repository (local full-history gitleaks + toolkit scan already passed; pre-commit and CI hooks configured)
 
 ## How to run the security tests
 
@@ -98,7 +97,7 @@ Commit the test suite and run it in CI on every push (Check 27).
 
 ## Test suite result
 
-- Passed: 40, failed: 0
+- Passed: 41, failed: 0
 
 ## Report quality self-check (PDF p. 66)
 

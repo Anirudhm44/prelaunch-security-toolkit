@@ -143,11 +143,13 @@ docker compose up --build plantly
 
 ## Publish to GitHub
 
+The repository is already initialized on `main` with its initial commits and a clean history scan. Verify before publishing:
+
 ```bash
 cd /Users/anirudhm/prelaunch-security-toolkit
-git init
-git add .
-git commit -m "feat: add AI Application Security Assessment Toolkit"
+git status --short                  # must be empty
+gitleaks git --no-banner -v
+python -m prelaunch_security audit --path .
 # create a PUBLIC repo under your account (requires gh auth login)
 gh repo create <your-account>/prelaunch-security-toolkit --public --source=. --remote=origin --push
 # or manually:

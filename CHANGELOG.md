@@ -20,7 +20,8 @@ All notable changes to this repository are documented here. Format follows [Keep
 - `python -m pytest -q` — 41 passed, 0 failed.
 - `python -m prelaunch_security audit --path . --no-history --no-rate-limit-probe` — 15 PASSED, 1 MANUAL.
 - Live local Plantly audit (`--url http://127.0.0.1:8765`) — 29 PASSED, 1 MANUAL; `scripts/check-exposed.sh` — 29/29 sensitive paths non-200.
-- `SECURITY_REPORT.md` generation — 24 Passed, 3 Needs my action.
+- `SECURITY_REPORT.md` — 25 Passed, 2 Needs my action (plus post-publication GitHub secret scanning/push protection).
+- Full Git-history scan on this repository: `gitleaks git --no-banner -v` (2 commits, no leaks) and `prelaunch_security audit --path .` (16 PASSED, 1 MANUAL: Check 21 registry advisory lookup).
 
 ### Changed
 
@@ -31,8 +32,9 @@ All notable changes to this repository are documented here. Format follows [Keep
 - Bundled `data/checks.json` inside the Python package so non-editable installs and the Docker image can load the catalog; added `PRELAUNCH_CATALOG` fallback in `Dockerfile` and a regression test.
 - Enforced localhost-only guard when `--vulnerable` is activated via `PLANTLY_VULNERABLE=1` (previously the CLI overwrote the env flag, silently disabling dangerous mode) and added a regression test.
 - Updated `pyproject.toml` to SPDX `license = "MIT"` and `setuptools>=77` to avoid deprecated license table warnings.
+- Aligned the Git-history secret scanner allowlist with working-tree exclusions so documented detector/pattern text (such as the PEM private-key header used as a Git search pattern) does not produce false positives, and added a narrow `.gitleaks.toml` phrase allowlist; real credentials remain detected.
 
 ### Known limitations
 
-- Docker runtime build/run and GitHub Actions execution: not verified locally (Docker daemon unavailable; `gh` not installed/authenticated).
-- Live Git-history secret scan of this repository, provider dashboard rotations, HTTPS/HSTS/DNS/billing/MFA configuration, external security review and deployment: not performed; documented as manual operator actions.
+- Docker runtime build/run and GitHub Actions execution: not verified locally (Docker daemon unavailable; `gh` not installed/authenticated). `docker compose config --quiet` validated the compose file.
+- Provider dashboard rotations, HTTPS/HSTS/DNS/billing/MFA configuration, external security review and deployment: not performed; documented as manual operator actions.
