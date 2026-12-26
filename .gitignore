@@ -17,3 +17,5 @@ dist/
 build/
 *.egg-info/
 SECURITY_REPORT.md.generated
+.DS_Store
+Thumbs.db

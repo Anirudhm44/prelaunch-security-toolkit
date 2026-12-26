@@ -37,4 +37,9 @@ Update `docs/CHECKS_REFERENCE.md`, `SECURITY_PROMPTS.md`, and `data/checks.json`
 
 ## Security reports
 
-See `SECURITY.md` for private disclosure instructions.
+See `SECURITY.md` for private disclosure instructions and `CODE_OF_CONDUCT.md` for community standards.
+
+---
+
+**AI Application Security Assessment Toolkit**  
+*Created and developed by Anirudh M.*

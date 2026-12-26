@@ -1,111 +1,168 @@
 # AI Application Security Assessment Toolkit
 
-An independent, reusable security assessment toolkit for AI-built web applications. It provides a machine-readable 27-check catalog, 36 operator prompts, executable static/live scanners, a persistent evidence workflow, and a hardened reference application for validating fixes — usable on any project, not tied to a single document or framework.
+*Created and developed by Anirudh M.*
 
-**What you get:**
+An independent, reusable security assessment CLI and automation toolkit for AI-built web applications. It combines a 27-check security catalogue, 36 operator prompts, static and live scanners, a SQLite-backed assessment lifecycle, and a hardened reference application — so a developer can scope an assessment, collect evidence, track findings and remediation, and export reproducible reports.
 
-- a complete, machine-readable check catalog (`data/checks.json`)
-- all 36 copy-paste prompts (`SECURITY_PROMPTS.md`)
-- an executable Python CLI and static/live scanner (`prelaunch-security`)
-- a hardened “Plantly” reference web app with a deliberate `--vulnerable` teaching mode
-- a persistent SQLite state/report workflow for Check 27 evidence
-- Docker, CI, tests, and traceability/audit docs
+> **Provenance:** the check catalogue and prompt set were transformed from a 67-page source document (*Pre-Launch Security Toolkit — Lock down your vibe-coded app before launch*). The source PDF is **not redistributed** (redistribution authorization is not established). Page-level traceability is preserved in `docs/PDF_CONTENT_INVENTORY.md`, `docs/PDF_COVERAGE_MATRIX.md`, and `docs/FINAL_PDF_AUDIT.md`. The toolkit itself is standalone and does not read or require that document.
 
-> Provenance note: the check catalog and prompt set were transformed from the 67-page **“Pre-Launch Security Toolkit — Lock down your vibe-coded app before launch”** source document. The source PDF is **not redistributed** because redistribution authorization is not established; page-level traceability is preserved in `docs/PDF_CONTENT_INVENTORY.md`, `docs/PDF_COVERAGE_MATRIX.md`, and `docs/FINAL_PDF_AUDIT.md`.
+## Problem statement
 
-## Assessment coverage
+AI-assisted development ships fast, but authentication gaps, exposed secrets, client-trusted prices, permissive CORS, missing headers, and untested admin routes reach production. Manual checklists are easy to skip and hard to evidence. This toolkit gives developers a repeatable, testable workflow from **Application → Scope → Checks → Tests → Evidence → Findings → Remediation → Final Report**, with explicit status semantics and redacted evidence.
 
-- **27 primary security checks** (CRITICAL/HIGH/MEDIUM/REVIEW/VERIFY) and **7 bonus checks**.
-- **36 operator prompts**: `00` setup + `01`–`27` check prompts + `B1`–`B7` bonus prompts + `INCIDENT` emergency card (`SECURITY_PROMPTS.md`).
-- Priority Eight: `02, 11, 24, 25, 03, 01, 09, 19`.
-- 10 red flags, 20-term glossary, feature-to-check matrix, maintenance cadence, exposed-path list (29 paths), report quality criteria.
-- Automated evidence: `SECURITY_REPORT.md` (generated from real audit runs and test marks); source provenance: `docs/PDF_CONTENT_INVENTORY.md`, `docs/PDF_COVERAGE_MATRIX.md`, `docs/FINAL_PDF_AUDIT.md`.
+## Key features
 
-## Features (implemented)
+- **27 primary security checks** (`01`–`27`) and **7 bonus checks** (`B1`–`B7`) in a machine-readable catalogue (`data/checks.json`), plus Priority Eight, 10 red flags, 20 glossary terms, a feature→checks matrix, a maintenance cadence, and 29 exposed paths.
+- **36 copy-paste operator prompts** (`00`, `01`–`27`, `B1`–`B7`, `INCIDENT`) exported to `SECURITY_PROMPTS.md` and available individually via `prompt <id>`. Prompt export is *not* a direct AI API integration; AI-generated observations must be converted into findings and verified with tests.
+- **Static scanners:** secret patterns, public-prefix misuse, insecure env fallbacks, `.gitignore`/`.env.example`, Git history, dangerous HTML/SQL/debug/SSRF sinks, dependency/lockfile/CI hygiene, exposed files and `.dockerignore`.
+- **Live HTTP probes (authorized targets only):** localhost or `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging), checking headers, CORS, CSRF Origin behavior, exposed paths, error leakage, and rate limiting.
+- **Assessment lifecycle:** create scoped assessments with explicit authorization, select checks, import audit findings, record manual results (never `passed` without evidence), attach redacted evidence, track findings and remediation status, compare assessments, and delete assessment data explicitly.
+- **Reports in Markdown, JSON, and PDF** (stdlib-only PDF writer), with 15 required sections, evidence references, outstanding actions, and explicit verification limitations.
+- **Hardened Plantly reference app** (Python stdlib `http.server` + SQLite) with a localhost-only `--vulnerable` teaching mode for Check 27 attack tests.
 
-- `list/show/priority/prompt/prompts/context/map/init/mark/audit/report/check-exposed/serve-plantly` CLI commands.
-- Static scanners: secret patterns + public-prefix misuse + insecure env fallbacks + `.gitignore/.env.example` checks + Git history scan (Check 02/11/24), XSS/SQL/debug/SSRF code sinks (07/10/20/B2), dependency/lockfile/CI/Dependabot checks (21/22), exposed-file/dockerignore checks (23).
-- Live HTTP probe (localhost/own-staging only): security headers, CORS reflection/wildcard, CSRF Origin behavior, exposed sensitive paths, stack-trace/error leakage, 429 rate-limit signal.
-- SQLite state DB (`.prelaunch-security/state.db` or `PRELAUNCH_STATE_DB`) for checklist marks, audit runs, findings.
-- Evidence-backed `SECURITY_REPORT.md` generator with all 27 checks, statuses, evidence, manual actions.
-- Hardened Plantly reference app (stdlib `http.server` + SQLite): signup/login/logout/reset, server-side sessions, CSRF origin+token checks, owner-scoped plant CRUD, strict validation, security headers, safe errors/request IDs, rate limiting, upload magic-byte checks, signed/idempotent webhooks, server-side pricing/coupons, admin role checks, redacted security logging.
-- `--vulnerable` teaching mode (localhost-only) that intentionally disables selected protections for Check 27 demonstrations.
-
-## Tech stack
-
-- Python 3.11+ standard library (runtime) — zero runtime third-party dependencies (Check 21/22 supply-chain minimization).
-- SQLite (`sqlite3`) for persistent state and Plantly data.
-- Pytest for the Check 27 “try to break it” suite (dev dependency).
-- Docker / Docker Compose for reproducible runs.
-- GitHub Actions for CI (`compileall`, pytest, static audit, gitleaks, exposed-path check, Docker build).
-
-## Repository layout
+## Architecture
 
 ```text
-.
-├── data/checks.json                 # machine-readable catalog (generated)
-├── docs/                            # PDF analysis, requirements, architecture, traceability, audit
-├── scripts/
-│   ├── build_catalog.py             # regenerates checks.json
-│   ├── check-exposed.sh             # Check 23 exposed-path probe (own domain only)
-│   └── verify.sh                    # local verification gate
-├── src/prelaunch_security/
-│   ├── cli.py / catalog.py / store.py / report.py / templates.py
-│   ├── scanners/                    # secrets/code/deps/exposed/http_probe
-│   └── plantly/                     # hardened reference app (+ vulnerable mode)
-├── tests/                           # pytest “try to break it” suite
-├── .github/workflows/ci.yml
-├── Dockerfile
-├── docker-compose.yml
-├── SECURITY_PROMPTS.md
-└── .env.example
+CLI (prelaunch_security.cli)
+  ├── catalog.py             27 checks + 7 bonus + 36 prompts (bundled data/checks.json)
+  ├── assessment.py          scopes, check status, evidence, findings, comparison, redaction
+  ├── store.py               SQLite state (checklist_state, audit_runs, assessment tables)
+  ├── report.py              Markdown / JSON / PDF report builders
+  ├── pdf_report.py          stdlib PDF 1.4 writer (zero runtime dependencies)
+  ├── templates.py           companion operator markdown templates
+  ├── scanners/              secrets (incl. Git history), code, deps, exposed, http_probe
+  └── plantly/               hardened reference app (config, db, security, app)
 ```
+
+The core engine is CLI-first and independent of any UI. See `ARCHITECTURE.md` and `docs/architecture/` for diagrams, `DATABASE_DESIGN.md` for schemas, `API_SPECIFICATION.md` for the Plantly API, and `SECURITY_ARCHITECTURE.md` for security boundaries.
+
+## Technology stack
+
+- **Python 3.11+ standard library at runtime** — zero third-party runtime dependencies (`sqlite3`, `hashlib.scrypt`, `hmac`, `http.server`, `urllib`).
+- **Development only:** `pytest` (pinned in `requirements.lock`), optional `pre-commit`, `gitleaks` for secret scanning.
+- **Packaging:** `pyproject.toml` (setuptools), console script `prelaunch-security`.
+- **Optional:** Docker / Docker Compose and GitHub Actions CI.
+
+## Installation
+
+Requires Python 3.11+, Git, and (optionally) Docker. No project-specific environment variables are needed for basic use.
+
+```bash
+git clone <your-fork-or-clone-url>/prelaunch-security-toolkit.git
+cd prelaunch-security-toolkit
+python3 -m venv .venv
+source .venv/bin/activate                 # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.lock
+python -m pip install -e .                # editable (development)
+# or: python -m pip install --no-deps .   # non-editable (installed package, from any directory)
+```
+
+**Upgrade:** `git pull && python -m pip install -r requirements.lock && python -m pip install -e .` (or re-run `pip install --no-deps .` for non-editable installs). State lives in SQLite (`.prelaunch-security/state.db` or `PRELAUNCH_STATE_DB`), separate from the installed code, so upgrades preserve assessments.
+
+**Uninstall:** `python -m pip uninstall prelaunch-security-toolkit`, then delete the workspace directory containing `.prelaunch-security/state.db` and any generated templates if you no longer need them.
 
 ## Quick start
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.lock
-python -m pip install -e .
 python -m prelaunch_security --help
+python -m prelaunch_security init --dir .                 # templates + SQLite state + guided next steps
+python -m prelaunch_security list                         # 27 checks
+python -m prelaunch_security priority                     # Priority Eight + red flags
+python -m prelaunch_security show 01                      # full check card
+python -m prelaunch_security prompt 02                    # copy-paste prompt with Project Context
+python -m prelaunch_security prompts --out SECURITY_PROMPTS.md
 ```
 
-### CLI examples
+## Security assessment workflow
 
-```bash
-python -m prelaunch_security list
-python -m prelaunch_security priority
-python -m prelaunch_security show 01
-python -m prelaunch_security prompt 00
-python -m prelaunch_security init --dir .
-python -m prelaunch_security mark 01 done --note "verified by pytest"
-python -m prelaunch_security audit --path . --no-history
-python -m prelaunch_security report --out SECURITY_REPORT.md
-python -m prelaunch_security check-exposed https://your-own-domain.example
+1. **Initialize a workspace:** `python -m prelaunch_security init --dir .`
+2. **Create a scoped assessment:** declare the target and confirm authorization for live testing:
+   ```bash
+   python -m prelaunch_security assessment create \
+     --name "Staging audit" --application "My App" --environment staging \
+     --scope "http://127.0.0.1:8765 (local staging)" --authorized
+   ```
+   Without `--authorized`, the assessment is a draft and **importing audit evidence is blocked**.
+3. **Select checks:** `python -m prelaunch_security assessment select-priority 1` or `assessment select 1 --checks 01,02,03,09`.
+4. **Run automated checks:**
+   ```bash
+   python -m prelaunch_security audit --path /path/to/your/app --no-history
+   python -m prelaunch_security assessment import-audit 1
+   ```
+   To run live probes against your own local app:
+   ```bash
+   cp .env.example .env
+   # set PLANTLY_SECRET_KEY and PLANTLY_WEBHOOK_SECRET to random 32+ byte values
+   export $(grep -v '^#' .env | xargs)
+   python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765
+   # second terminal:
+   python -m prelaunch_security audit --path /path/to/your/app --url http://127.0.0.1:8765
+   bash scripts/check-exposed.sh http://127.0.0.1:8765
+   ```
+   `--vulnerable` teaching mode is localhost-only (`--host 127.0.0.1`). Never expose it.
+5. **Record manual results and evidence:**
+   ```bash
+   python -m prelaunch_security assessment set 1 25 manual_review --note "Rotate provider key in dashboard"
+   python -m prelaunch_security assessment evidence add 1 --label "auth test output" \
+     --check 01 --file evidence.txt
+   python -m prelaunch_security assessment finding add 1 --check 03 \
+     --title "Missing owner_id filter" --severity CRITICAL --remediation "Scope every query by owner_id"
+   python -m prelaunch_security assessment finding status 1 fixed
+   ```
+   A check can only be marked `passed` when `--evidence` or `--note` is supplied; evidence is redacted before storage.
+6. **Compare and export:**
+   ```bash
+   python -m prelaunch_security assessment compare 1 2
+   python -m prelaunch_security assessment export 1 --format md --out SECURITY_REPORT.md
+   python -m prelaunch_security assessment export 1 --format json --out assessment.json
+   python -m prelaunch_security assessment export 1 --format pdf --out assessment.pdf
+   python -m prelaunch_security assessment status 1 completed
+   ```
+   Statuses are distinct: `not_run`, `passed`, `failed`, `blocked`, `skipped`, `manual_review`; findings use `open`, `in_progress`, `fixed`, `accepted_risk`.
+
+### Example report excerpt
+
+```markdown
+# Security Assessment Report
+**Product:** AI Application Security Assessment Toolkit · **Created and developed by Anirudh M.**
+**Assessment:** #1 Staging audit · status: in_progress
+
+## 14. Overall assessment summary
+8 of 11 selected checks passed; 1 failed; 1 require manual review; 1 findings recorded.
+This report is an evidence snapshot, not a certification or a claim that the application is completely secure.
 ```
 
-### Run Plantly (hardened reference app)
+A full generated example for this toolkit is in `SECURITY_REPORT.md`.
 
-```bash
-cp .env.example .env
-# set PLANTLY_SECRET_KEY and PLANTLY_WEBHOOK_SECRET to random 32+ byte values
-export $(grep -v '^#' .env | xargs)
-python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765
-# vulnerable teaching mode (localhost only, NEVER expose):
-python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765 --vulnerable
-```
+## AI-assisted workflow (no false integration claims)
 
-## Testing / verification
+`prompt <id>` and `prompts` export complete prompts with a Project Context block for use with Claude, ChatGPT, Cursor, or other coding assistants. Review the assistant's observations critically, convert confirmed issues into findings with `assessment finding add`, and verify them with actual tests or scanner evidence before marking a check `passed`.
+
+## Configuration
+
+Configuration is via environment variables (see `.env.example` — placeholders only) or `--state-db` on assessment commands:
+
+| Variable | Purpose |
+|---|---|
+| `PRELAUNCH_STATE_DB` | SQLite state database path (default: `./.prelaunch-security/state.db`) |
+| `PRELAUNCH_CATALOG` | Override path to `data/checks.json` |
+| `PRELAUNCH_ALLOWED_PROBE_HOSTS` | Comma-separated extra hosts allowed for live probes (own staging only) |
+| `PLANTLY_SECRET_KEY`, `PLANTLY_WEBHOOK_SECRET` | Required 32+ random-byte secrets for Plantly |
+| `PLANTLY_DB_PATH`, `PLANTLY_BASE_URL`, `PLANTLY_ALLOWED_ORIGINS`, `PLANTLY_SECURE_COOKIE` | Plantly runtime settings |
+| `PLANTLY_VULNERABLE` | `1` enables localhost-only teaching mode |
+
+Generate secrets with `python3 -c "import secrets; print(secrets.token_hex(32))"`. Never commit `.env` or paste real secrets into prompts, logs, or issues.
+
+## Testing
 
 ```bash
 python -m compileall -q src tests scripts
 python -m pytest -q
-python -m prelaunch_security audit --path . --no-history
-bash scripts/verify.sh
+PYTHON=/path/to/python-with-pytest bash scripts/verify.sh
+python -m prelaunch_security audit --path .
 ```
 
-Evidence-backed Check 27 tests cover auth/IDOR/role checks, validation, XSS escaping, injection-shaped inputs, upload restrictions, security headers/CORS/CSRF/rate limits/error handling, webhook signature/idempotency/pricing integrity, scanner behavior, CLI state persistence, and report quality criteria.
+`audit --path .` includes the Git-history secret scan; `scripts/verify.sh` also runs `gitleaks git` when installed. CI (`.github/workflows/ci.yml`) runs compile, pytest, static audit, gitleaks, exposed-path checks against local Plantly, and a Docker build job.
 
 ## Docker
 
@@ -115,51 +172,36 @@ docker compose run --rm toolkit
 docker compose up --build plantly
 ```
 
-> Docker verification status: **BLOCKED in this environment** (`docker` daemon/socket unavailable). CI includes a Docker build job; run the commands above on a machine with Docker running.
+> **Docker verification status: UNVERIFIED** in the development environment (Docker daemon socket unavailable). `docker compose config --quiet` validated the compose file; the image build and container run have not been executed here.
 
-## Security notes
+## Limitations
 
-- Never commit `.env` or real secrets; `.env.example` contains placeholders only.
-- The scanner masks suspected secrets (first 4 chars + `[REDACTED]`).
-- Plantly secrets are loaded from env vars and never printed; config fails fast when missing/weak.
-- Live HTTP probing is restricted to localhost/own-staging targets to avoid accidental scanning of third-party systems.
-- Dashboard-only controls (provider key restrictions, billing caps, DNS SPF/DKIM/DMARC, hosting WAF/HSTS/redirects, MFA enforcement in external accounts) are documented as manual operator actions.
+- Automated scanners are pragmatic heuristics, not a penetration test or certification; no claim of complete security is made.
+- Dashboard-only controls (provider key rotation/restrictions, HTTPS 301/308 + HSTS, DNS SPF/DKIM/DMARC, owner MFA, billing caps, backup restore test) require manual operator action.
+- AI prompt export provides no direct AI API integration; AI-generated analysis is unverified until backed by evidence.
+- Live probes only target localhost or explicitly allowlisted own-staging hosts.
+- Docker build/run and GitHub Actions execution are not verified locally.
 
-## Documentation index
+## Roadmap
 
-- `docs/PDF_CONTENT_INVENTORY.md` / `docs/PDF_COVERAGE_MATRIX.md` — page-by-page PDF extraction and coverage.
-- `docs/PROJECT_DEFINITION.md`, `docs/PRODUCT_SCOPE.md`, `docs/REQUIREMENTS.md`, `docs/PRD.md`, `docs/USER_FLOWS.md`, `docs/ACCEPTANCE_CRITERIA.md` (also mirrored at the repository root).
-- `docs/ARCHITECTURE.md`, `docs/architecture/*`, `docs/DATABASE_DESIGN.md`, `docs/API_SPECIFICATION.md`, `docs/SECURITY_ARCHITECTURE.md` (also mirrored at the repository root).
-- `docs/IMPLEMENTATION_TRACEABILITY.md`, `docs/FINAL_PDF_AUDIT.md`, `docs/MAINTENANCE.md`, `docs/GLOSSARY.md`.
-- `SECURITY_PROMPTS.md`, `docs/CHECKS_REFERENCE.md`, `SECURITY_REPORT.md`.
-- Operator templates generated by `init`: `CHECKLIST.md`, `SECURITY_MAP.md`, `SECURITY_RUNBOOK.md`, `SECRETS.md`, `SECURITY_REVIEW.md`, `RESTORE.md`, `CLAUDE.md.example`.
+- Additional language/framework static detectors (Node.js, Go, Ruby) beyond the current Python-focused heuristics.
+- Structured SARIF export for CI security dashboards.
+- Optional JSON/YAML assessment configuration file for repeatable check selection.
+- Optional web UI as a separate layer over the CLI core (never a dependency of the core engine).
 
-## Known limitations
+## Contributing
 
-- No live provider dashboards were rotated/configured (manual by design).
-- Docker runtime verification is blocked in this execution environment (daemon unavailable).
-- GitHub publication cannot be performed automatically here (`gh` not installed/authenticated). See “Publish to GitHub”.
-- The toolkit’s static scanners are pragmatic heuristics; they do not replace a professional penetration test (PDF Check 26/27 honesty note).
+See `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`. Do not weaken tests, shorten prompts, or commit secrets or the source PDF.
 
-## Publish to GitHub
+## Security
 
-The repository is already initialized on `main` with its initial commits and a clean history scan. Verify before publishing:
-
-```bash
-cd /Users/anirudhm/prelaunch-security-toolkit
-git status --short                  # must be empty
-gitleaks git --no-banner -v
-python -m prelaunch_security audit --path .
-# create a PUBLIC repo under your account (requires gh auth login)
-gh repo create <your-account>/prelaunch-security-toolkit --public --source=. --remote=origin --push
-# or manually:
-# git remote add origin git@github.com:<your-account>/prelaunch-security-toolkit.git
-# git branch -M main
-# git push -u origin main
-```
-
-Do not publish the source PDF unless redistribution is authorized.
+See `SECURITY.md` for scope, safe local use, and private vulnerability reporting.
 
 ## License
 
-MIT (see `LICENSE`). The source PDF text/structure is referenced for transformation; the PDF itself is not redistributed.
+MIT — see `LICENSE`.
+
+---
+
+**AI Application Security Assessment Toolkit**  
+*Created and developed by Anirudh M.*

@@ -19,6 +19,6 @@ export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"
 "$PY" -m pytest -q
 "$PY" -m prelaunch_security audit --path . --no-history --no-rate-limit-probe
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks git --no-banner -v || true
+  gitleaks git --no-banner -v
 fi
 echo "VERIFY OK: compile, pytest, static audit, and secret check completed."

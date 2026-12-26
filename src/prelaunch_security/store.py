@@ -63,6 +63,53 @@ class StateStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_findings_run ON audit_findings(run_id);
                 CREATE INDEX IF NOT EXISTS idx_findings_check ON audit_findings(check_id);
+                CREATE TABLE IF NOT EXISTS assessments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    application TEXT NOT NULL,
+                    environment TEXT NOT NULL DEFAULT 'staging',
+                    scope TEXT NOT NULL DEFAULT '',
+                    authorized INTEGER NOT NULL DEFAULT 0 CHECK(authorized IN (0, 1)),
+                    status TEXT NOT NULL DEFAULT 'in_progress' CHECK(status IN ('in_progress','completed')),
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS assessment_checks (
+                    assessment_id INTEGER NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+                    check_id TEXT NOT NULL,
+                    selected INTEGER NOT NULL DEFAULT 1 CHECK(selected IN (0, 1)),
+                    status TEXT NOT NULL DEFAULT 'not_run'
+                        CHECK(status IN ('not_run','passed','failed','blocked','skipped','manual_review')),
+                    severity TEXT NOT NULL DEFAULT '',
+                    evidence TEXT NOT NULL DEFAULT '',
+                    note TEXT NOT NULL DEFAULT '',
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (assessment_id, check_id)
+                );
+                CREATE TABLE IF NOT EXISTS findings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    assessment_id INTEGER NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+                    check_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    severity TEXT NOT NULL CHECK(severity IN ('CRITICAL','HIGH','MEDIUM','LOW','INFO')),
+                    status TEXT NOT NULL DEFAULT 'open'
+                        CHECK(status IN ('open','in_progress','fixed','accepted_risk')),
+                    evidence TEXT NOT NULL DEFAULT '',
+                    remediation TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS evidence_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    assessment_id INTEGER NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+                    check_id TEXT NOT NULL DEFAULT '',
+                    label TEXT NOT NULL,
+                    content TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_assessment_checks_aid ON assessment_checks(assessment_id);
+                CREATE INDEX IF NOT EXISTS idx_findings_aid ON findings(assessment_id);
+                CREATE INDEX IF NOT EXISTS idx_evidence_aid ON evidence_items(assessment_id);
                 """
             )
 

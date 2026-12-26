@@ -8,7 +8,8 @@ This repository contains the **AI Application Security Assessment Toolkit** — 
 
 | Version | Security fixes |
 |---|---|
-| `1.0.x` (current) | Yes |
+| `1.1.x` (current) | Yes |
+| `1.0.x` | Yes |
 
 ## Reporting a vulnerability
 
@@ -38,3 +39,8 @@ python3 -m pytest -q
 python3 -m prelaunch_security audit --path . --url http://127.0.0.1:8765
 gitleaks git --no-banner -v   # on an initialized Git repository
 ```
+
+---
+
+**AI Application Security Assessment Toolkit**  
+*Created and developed by Anirudh M.*

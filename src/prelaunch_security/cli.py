@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 from . import catalog, templates
-from .report import generate_report
+from .assessment import AssessmentManager
+from .report import export_assessment, generate_report
 from .scanners import code as code_scan
 from .scanners import deps as deps_scan
 from .scanners import exposed as exposed_scan
@@ -25,6 +26,112 @@ def _audit(path: Path, url: str | None, *, scan_history: bool = True, probe_rate
     if url:
         findings.extend(http_probe.run(url, probe_login_rate_limit=probe_rate_limit))
     return findings
+
+
+def _assessment_store(args: argparse.Namespace) -> AssessmentManager:
+    db = getattr(args, "state_db", None)
+    return AssessmentManager(StateStore(db) if db else StateStore())
+
+
+def _handle_assessment(args: argparse.Namespace) -> int:
+    mgr = _assessment_store(args)
+    cmd = args.assessment_cmd
+    try:
+        if cmd == "create":
+            a = mgr.create(args.name, args.application, environment=args.environment,
+                           scope=args.scope, authorized=args.authorized)
+            print(f"Created assessment #{a['id']} ({a['name']}) for {a['application']} [{a['environment']}]")
+            print("Next: prelaunch-security assessment select-priority " + str(a["id"]))
+            return 0
+        if cmd == "list":
+            rows = mgr.list()
+            if not rows:
+                print("No assessments yet. Create one with: prelaunch-security assessment create --name ... --application ...")
+            for a in rows:
+                print(f"#{a['id']:<3} {a['status']:<12} authorized={a['authorized']} {a['application']} [{a['environment']}] — {a['name']}")
+            return 0
+        if cmd == "show":
+            s = mgr.summary(args.id)
+            a = s["assessment"]
+            print(f"#{a['id']} {a['name']} · {a['application']} [{a['environment']}] · {a['status']}")
+            print(f"Authorized: {bool(a['authorized'])} · Scope: {a['scope'] or '(none)'}")
+            print("Checks: " + ", ".join(f"{k}={v}" for k, v in s["check_status_counts"].items()))
+            print(f"Findings: {s['findings_total']} · Evidence items: {s['evidence_count']}")
+            return 0
+        if cmd == "select":
+            rows = mgr.select(args.id, [x.strip() for x in args.checks.split(",") if x.strip()])
+            print(f"Selected {len(rows)} checks in assessment #{args.id}")
+            return 0
+        if cmd == "select-priority":
+            rows = mgr.select_priority(args.id)
+            print(f"Selected Priority Eight ({len(rows)} checks) in assessment #{args.id}")
+            return 0
+        if cmd == "set":
+            row = mgr.set_check(args.id, args.check_id, args.status, note=args.note, evidence=args.evidence)
+            print(f"Assessment #{args.id} check {row['check_id']}: {row['status']} ({row['updated_at']})")
+            return 0
+        if cmd == "import-audit":
+            counts = mgr.import_audit(args.id, args.run)
+            print(f"Imported audit findings into assessment #{args.id}: " +
+                  (", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "no findings"))
+            return 0
+        if cmd == "evidence":
+            if args.evidence_cmd == "add":
+                text = args.text
+                if args.file:
+                    p = Path(args.file)
+                    if p.stat().st_size > 65_536:
+                        raise ValueError("Evidence file exceeds 64 KiB")
+                    text = p.read_text(encoding="utf-8", errors="replace")
+                e = mgr.add_evidence(args.id, args.label, text, args.check)
+                print(f"Attached evidence E{e['id']} to assessment #{args.id} (redacted)")
+                return 0
+            rows = mgr.evidence(args.id)
+            for e in rows:
+                print(f"E{e['id']} [{e['check_id'] or 'general'}] {e['label']} ({e['created_at']})")
+            return 0
+        if cmd == "finding":
+            if args.finding_cmd == "add":
+                f = mgr.add_finding(args.id, args.check, args.title, args.severity, status=args.status,
+                                    evidence=args.evidence, remediation=args.remediation)
+                print(f"Added finding #{f['id']} ({f['severity']}, {f['check_id']}) to assessment #{args.id}")
+                return 0
+            if args.finding_cmd == "status":
+                f = mgr.set_finding_status(args.finding_id, args.status)
+                print(f"Finding #{f['id']}: {f['status']}")
+                return 0
+            rows = mgr.findings(args.id)
+            if not rows:
+                print("No findings recorded.")
+            for f in rows:
+                print(f"#{f['id']:<3} {f['severity']:<8} {f['status']:<14} {f['check_id']} {f['title']}")
+            return 0
+        if cmd == "compare":
+            diff = mgr.compare(args.baseline, args.current)
+            print(f"Baseline #{args.baseline}: {diff['baseline']['check_status_counts']}")
+            print(f"Current  #{args.current}: {diff['current']['check_status_counts']}")
+            for t in diff["status_transitions"]:
+                print(f"  {t['check_id']}: {t['from']} -> {t['to']}")
+            return 0
+        if cmd == "status":
+            a = mgr.set_status(args.id, args.status)
+            print(f"Assessment #{a['id']}: {a['status']}")
+            return 0
+        if cmd == "delete":
+            if not args.confirm:
+                print("Refusing deletion without --confirm", file=sys.stderr)
+                return 2
+            mgr.delete(args.id)
+            print(f"Deleted assessment #{args.id} and linked checks, findings and evidence")
+            return 0
+        if cmd == "export":
+            out = export_assessment(mgr, args.id, args.format, args.out)
+            print(f"Wrote {args.format.upper()} report to {out}")
+            return 0
+    except (ValueError, KeyError, PermissionError, OSError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -71,9 +178,107 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--json", action="store_true")
     p.add_argument("--state-db", default=None)
 
-    p = sub.add_parser("report", help="Generate evidence-backed SECURITY_REPORT.md")
+    p = sub.add_parser("report", help="Generate evidence-backed SECURITY_REPORT.md or an assessment report")
     p.add_argument("--out", default="SECURITY_REPORT.md")
+    p.add_argument("--format", choices=["md", "json", "pdf"], default="md")
+    p.add_argument("--assessment", type=int, default=None, help="Export a specific assessment ID")
     p.add_argument("--state-db", default=None)
+
+    ap = sub.add_parser("assessment", help="Manage the full assessment lifecycle")
+    asub = ap.add_subparsers(dest="assessment_cmd", required=True)
+
+    def _db(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--state-db", default=None)
+
+    p = asub.add_parser("create", help="Create a scoped assessment (--authorized confirms target permission)")
+    p.add_argument("--name", required=True)
+    p.add_argument("--application", required=True)
+    p.add_argument("--environment", default="staging")
+    p.add_argument("--scope", default="", help="Authorized targets/scope description")
+    p.add_argument("--authorized", action="store_true", help="Confirm written authorization for --scope")
+    _db(p)
+
+    p = asub.add_parser("list", help="List assessments")
+    _db(p)
+
+    p = asub.add_parser("show", help="Show an assessment summary")
+    p.add_argument("id", type=int)
+    _db(p)
+
+    p = asub.add_parser("select", help="Select checks by ID (e.g. 01,02,09 or B1)")
+    p.add_argument("id", type=int)
+    p.add_argument("--checks", required=True, help="Comma-separated check IDs")
+    _db(p)
+
+    p = asub.add_parser("select-priority", help="Select the Priority Eight checks")
+    p.add_argument("id", type=int)
+    _db(p)
+
+    p = asub.add_parser("set", help="Record a manual check result (passed requires evidence or --note)")
+    p.add_argument("id", type=int)
+    p.add_argument("check_id")
+    p.add_argument("status", choices=["not_run", "passed", "failed", "blocked", "skipped", "manual_review"])
+    p.add_argument("--note", default="")
+    p.add_argument("--evidence", default="")
+    _db(p)
+
+    p = asub.add_parser("import-audit", help="Import recorded audit findings into the assessment")
+    p.add_argument("id", type=int)
+    p.add_argument("--run", type=int, default=None, help="Audit run ID (defaults to latest)")
+    _db(p)
+
+    ev = asub.add_parser("evidence", help="Attach redacted evidence to an assessment")
+    esub = ev.add_subparsers(dest="evidence_cmd", required=True)
+    p = esub.add_parser("add", help="Attach evidence text")
+    p.add_argument("id", type=int)
+    p.add_argument("--label", required=True)
+    p.add_argument("--check", default="")
+    p.add_argument("--text", default="")
+    p.add_argument("--file", default=None, help="Read evidence text from a UTF-8 file (<=64 KiB)")
+    _db(p)
+    p = esub.add_parser("list", help="List evidence items")
+    p.add_argument("id", type=int)
+    _db(p)
+
+    fd = asub.add_parser("finding", help="Track vulnerabilities and remediation status")
+    fsub = fd.add_subparsers(dest="finding_cmd", required=True)
+    p = fsub.add_parser("add", help="Add a finding")
+    p.add_argument("id", type=int)
+    p.add_argument("--check", required=True)
+    p.add_argument("--title", required=True)
+    p.add_argument("--severity", required=True, choices=["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"])
+    p.add_argument("--status", default="open", choices=["open", "in_progress", "fixed", "accepted_risk"])
+    p.add_argument("--evidence", default="")
+    p.add_argument("--remediation", default="")
+    _db(p)
+    p = fsub.add_parser("status", help="Update a finding's remediation status")
+    p.add_argument("finding_id", type=int)
+    p.add_argument("status", choices=["open", "in_progress", "fixed", "accepted_risk"])
+    _db(p)
+    p = fsub.add_parser("list", help="List findings")
+    p.add_argument("id", type=int)
+    _db(p)
+
+    p = asub.add_parser("compare", help="Compare status transitions between two assessments")
+    p.add_argument("baseline", type=int)
+    p.add_argument("current", type=int)
+    _db(p)
+
+    p = asub.add_parser("status", help="Mark an assessment in_progress or completed")
+    p.add_argument("id", type=int)
+    p.add_argument("status", choices=["in_progress", "completed"])
+    _db(p)
+
+    p = asub.add_parser("delete", help="Delete an assessment and its linked data")
+    p.add_argument("id", type=int)
+    p.add_argument("--confirm", action="store_true", help="Required to confirm deletion")
+    _db(p)
+
+    p = asub.add_parser("export", help="Export a report in Markdown, JSON or PDF")
+    p.add_argument("id", type=int)
+    p.add_argument("--format", choices=["md", "json", "pdf"], default="md")
+    p.add_argument("--out", required=True)
+    _db(p)
 
     p = sub.add_parser("check-exposed", help="Probe sensitive paths on your own domain")
     p.add_argument("domain", help="Own domain or localhost URL (HTTPS recommended)")
@@ -159,6 +364,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Initialised state DB: {st.db_path}")
         for p in written:
             print("Created", p)
+        print("\nNext steps:")
+        print("  1. prelaunch-security list                       # review the 27 checks")
+        print("  2. prelaunch-security priority                   # start with the Priority Eight")
+        print("  3. prelaunch-security assessment create --name <name> --application <app> --scope <targets> --authorized")
+        print("  4. prelaunch-security assessment select-priority <assessment_id>")
+        print("  5. prelaunch-security audit --path <app-dir> [--url http://127.0.0.1:8765]")
+        print("  6. prelaunch-security assessment import-audit <assessment_id>")
+        print("  7. prelaunch-security assessment export <assessment_id> --format md --out SECURITY_REPORT.md")
         return 0
 
     if args.command == "mark":
@@ -188,10 +401,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "report":
         st = store or StateStore()
+        if args.assessment is not None:
+            out = export_assessment(AssessmentManager(st), args.assessment, args.format, args.out)
+            print(f"Wrote {args.format.upper()} report to {out}")
+            return 0
+        if args.format != "md":
+            print("Error: --format json/pdf requires --assessment <id>", file=sys.stderr)
+            return 2
         out = Path(args.out)
         out.write_text(generate_report(st), encoding="utf-8")
         print(f"Wrote {out}")
         return 0
+
+    if args.command == "assessment":
+        return _handle_assessment(args)
 
     if args.command == "check-exposed":
         domain = args.domain if args.domain.startswith("http") else "https://" + args.domain

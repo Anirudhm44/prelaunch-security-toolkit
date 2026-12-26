@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prelaunch-security-toolkit"
-version = "1.0.0"
+version = "1.1.0"
 description = "AI Application Security Assessment Toolkit: 27 checks, 36 prompts, executable verification and a hardened Plantly reference app"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-authors = [{ name = "AI Application Security Assessment Toolkit Contributors" }]
+authors = [{ name = "Anirudh M." }]
 dependencies = []
 
 [project.optional-dependencies]

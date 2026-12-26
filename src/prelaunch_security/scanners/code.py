@@ -12,7 +12,7 @@ XSS_SINKS = re.compile(
     r"\|safe\b|mark_safe\s*\(|autoescape off|\{\{\s*-\s*\}\}|\braw\(\s*[a-zA-Z_$]|\beval\s*\(|new Function\s*\("
 )
 SQL_CONCAT = re.compile(
-    r"(?i)(f[\"']\s*SELECT|[\"']SELECT[^\"']*[\"']\s*\+|\$\{[^}]*\}\s*(?:FROM|WHERE|ORDER BY)|"
+    r"(?i)(f[\"']\s*SELECT\b|[\"']SELECT\b[^\"']*[\"']\s*\+|\$\{[^}]*\}\s*(?:FROM|WHERE|ORDER BY)|"
     r"\$queryRawUnsafe\s*\(|\$executeRawUnsafe\s*\(|sequelize\.literal\s*\(|knex\.raw\s*\(|"
     r"text\s*\(\s*f[\"']|extra\s*\(\s*[\"']|\.or\s*\(\s*[`f][\"'`])"
 )

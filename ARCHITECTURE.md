@@ -46,13 +46,15 @@ Detailed diagrams: [system overview](architecture/system-overview.md), [componen
 |---|---|---|
 | `catalog.py` + `data/checks.json` | Single source of truth for 27 checks, 7 bonus checks, prompt 00, incident prompt, severities, done-when, watch-outs, page refs | All |
 | `templates.py` | Generate named PDF artifacts with no secret values | 00, 08, 23, 25, 26, 27, B3 |
-| `store.py` | Persistent SQLite state: checklist marks, audit runs, findings | 05 (checklist), 27 |
+| `store.py` | Persistent SQLite state: checklist marks, audit runs, assessments, checks, findings, evidence | 05 (checklist), 27 |
+| `assessment.py` | Assessment lifecycle: authorization/scope, check statuses, redacted evidence, findings, comparison, deletion | 26, 27 |
+| `pdf_report.py` | Dependency-free PDF 1.4 writer for assessment exports | 27, p. 66 |
 | `scanners/secrets.py` | File/build/env/git-history secret scanning with masked findings | 02, 11, 24 |
 | `scanners/code.py` | Dangerous output sinks, raw SQL/filter patterns, unsafe eval, SSRF URL fetch patterns | 06, 07, 10, 20, B2 |
 | `scanners/deps.py` | Lockfile presence, dependency hygiene, dev/prod placement, unused package detection | 21, 22 |
 | `scanners/exposed.py` | Public/build folder sensitive-file inspection & ignore-rule checks | 23 |
 | `scanners/http_probe.py` | Live HTTP probes for headers, HSTS, CORS, rate limiting, cookie flags, exposed paths | 04, 12, 13, 14, 15, 23 |
-| `report.py` | Evidence-backed `SECURITY_REPORT.md` with manual-only actions | 27, p. 66 |
+| `report.py` | Evidence-backed `SECURITY_REPORT.md` and 15-section assessment exports (MD/JSON/PDF) | 27, p. 66 |
 | `plantly/` | Hardened demo app (auth, ownership, uploads, payments, logging) + teaching mode | 01–20, 23, 27 |
 
 ## Trust boundaries

@@ -2,6 +2,25 @@
 
 All notable changes to this repository are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow Semantic Versioning.
 
+## [1.1.0] - 2026-12-25
+
+### Added
+
+- **Assessment lifecycle (`src/prelaunch_security/assessment.py`, `assessment` CLI group):** scoped assessments with explicit `--authorized` confirmation, check selection (`select`, `select-priority`), manual result recording (`set` with six distinct statuses), audit finding import (`import-audit`), redacted evidence items, vulnerability findings with remediation status, assessment comparison, explicit deletion with `--confirm`, and guided first-run `init` output.
+- **Multi-format reporting (`report.py`, `pdf_report.py`):** Markdown, JSON and stdlib-generated PDF 1.4 reports with 15 required sections, evidence references, outstanding actions, secret redaction, path-traversal and suffix validation.
+- **Product presentation:** `CODE_OF_CONDUCT.md`, authorship credited to **Anirudh M.** across `LICENSE`, `pyproject.toml`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, and generated reports; professional README with installation, upgrade, uninstall, workflow, example report, configuration, roadmap, and limitations; `.DS_Store` ignored.
+- **Tests:** 4 additional pytest cases for the assessment lifecycle, authorization boundary, audit import, redaction, comparison, exports, and deletion.
+
+### Verified
+
+- `python -m compileall -q src tests scripts` — pass.
+- `python -m pytest -q` — 45 passed, 0 failed.
+- `scripts/verify.sh`, clean editable and non-editable installs from outside the repository, `gitleaks git`, and `prelaunch_security audit --path .`.
+
+### Known limitations
+
+- Docker build/run and GitHub Actions execution remain unverified locally (Docker daemon unavailable); AI prompt export is not a direct AI API integration.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

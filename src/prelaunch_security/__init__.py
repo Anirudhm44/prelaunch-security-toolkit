@@ -2,4 +2,4 @@
 
 Runtime depends only on the Python 3 standard library (PDF Checks 21–22).
 """
-__version__ = "1.0.0"
+__version__ = "1.1.0"
