@@ -1,8 +1,10 @@
 # AI Application Security Assessment Toolkit
 
-*Created and developed by Anirudh M.*
-
 An independent, CLI-first security engineering product for assessing AI-built and fast-shipped web applications. It combines a structured 27-check security catalogue, 36 copy-paste operator prompts, deterministic static and live scanners, a SQLite-backed assessment lifecycle, and a hardened reference application. Use it to move from **Application → Scope → Checks → Tests → Evidence → Findings → Remediation → Final Report** with explicit status semantics and redacted evidence.
+
+**Created and developed by [Anirudh M.](https://github.com/Anirudhm44)** · [GitHub](https://github.com/Anirudhm44) · [LinkedIn](https://www.linkedin.com/in/anirudhm4)
+
+*Python 3.11+ · standard-library runtime (zero third-party runtime dependencies) · MIT License*
 
 > **Scope of this tool:** this is an **assessment and evidence-management toolkit**, not a security certification, a penetration-test substitute, or a guarantee that an application is secure. See [Security limitations and responsible use](#security-limitations-and-responsible-use).
 
@@ -28,6 +30,7 @@ An independent, CLI-first security engineering product for assessing AI-built an
 - [Roadmap](#roadmap)
 - [Documentation index](#documentation-index)
 - [Contributing, security and license](#contributing-security-and-license)
+- [Author & Connect](#author--connect)
 
 ---
 
@@ -140,6 +143,7 @@ Both `python -m prelaunch_security ...` and the installed `prelaunch-security ..
 
 ```bash
 python -m prelaunch_security --help
+python -m prelaunch_security about                       # product, author and profile links
 python -m prelaunch_security init --dir .                 # templates + SQLite state + guided next steps
 python -m prelaunch_security list                         # all 27 primary checks
 python -m prelaunch_security priority                     # Priority Eight + red flags
@@ -209,6 +213,7 @@ All commands below match `python -m prelaunch_security <command> --help`. Exit c
 
 | Command | Example | Behavior |
 |---|---|---|
+| `about` | `python -m prelaunch_security about` | Prints product name, version, author and official GitHub/LinkedIn links |
 | `list` | `python -m prelaunch_security list --severity CRITICAL --area "DATA & INPUTS"` | Lists primary checks with optional filters |
 | `priority` | `python -m prelaunch_security priority` | Prints Priority Eight (`02 11 24 25 03 01 09 19`) and 10 red flags |
 | `show` | `python -m prelaunch_security show 19` | Prints the full check card (meaning, failures, self-check, done-when, watch-outs) |
@@ -404,7 +409,7 @@ docker compose up --build plantly
 - `docs/CHECKS_REFERENCE.md` — all 27 checks, 7 bonus checks, Priority Eight, red flags
 - `SECURITY_PROMPTS.md` — all 36 prompts
 - `SECURITY_REPORT.md` — evidence-backed report on this toolkit itself
-- `examples/` — synthetic example reports in MD/JSON/PDF and their generator
+- `examples/README.md` and `examples/synthetic-assessment.{md,json,pdf}` — synthetic example reports and their generator
 - `ARCHITECTURE.md`, `docs/architecture/*.md`, `DATABASE_DESIGN.md`, `API_SPECIFICATION.md`, `SECURITY_ARCHITECTURE.md`
 - `docs/IMPLEMENTATION_TRACEABILITY.md`, `docs/PDF_CONTENT_INVENTORY.md`, `docs/PDF_COVERAGE_MATRIX.md`, `docs/FINAL_PDF_AUDIT.md` — internal source traceability
 - `CHECKLIST.md`, `SECURITY_MAP.md`, `SECURITY_RUNBOOK.md`, `SECRETS.md`, `SECURITY_REVIEW.md`, `RESTORE.md`, `CLAUDE.md.example` — companion operator templates
@@ -416,7 +421,17 @@ Contributions are welcome under `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`. Plea
 
 Released under the MIT License — see `LICENSE`.
 
+## Author & Connect
+
+**Author:** [Anirudh M.](https://github.com/Anirudhm44) — independent software engineer and creator of the AI Application Security Assessment Toolkit.
+
+- **GitHub:** [github.com/Anirudhm44](https://github.com/Anirudhm44)
+- **LinkedIn:** [linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)
+- **Repository:** not published to GitHub yet; the verified repository URL will be added here when the public release is created.
+
 ---
 
 **AI Application Security Assessment Toolkit**  
-*Created and developed by Anirudh M.*
+Created and maintained by [Anirudh M.](https://github.com/Anirudhm44)  
+GitHub: [https://github.com/Anirudhm44](https://github.com/Anirudhm44)  
+LinkedIn: [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)

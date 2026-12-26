@@ -1,5 +1,12 @@
 {
-  "generated_at": "2026-12-26T06:23:05+00:00",
+  "generated_at": "2026-12-26T06:40:13+00:00",
+  "attribution": {
+    "project": "AI Application Security Assessment Toolkit",
+    "created_by": "Anirudh M.",
+    "maintained_by": "Anirudh M.",
+    "github": "https://github.com/Anirudhm44",
+    "linkedin": "https://www.linkedin.com/in/anirudhm4"
+  },
   "product": {
     "name": "AI Application Security Assessment Toolkit",
     "created_by": "Anirudh M.",
@@ -13,8 +20,8 @@
     "scope": "SYNTHETIC EXAMPLE ONLY — https://demo-plant.example.invalid (reserved .invalid domain, no real target)",
     "authorized": 1,
     "status": "completed",
-    "created_at": "2026-12-26T06:23:04+00:00",
-    "updated_at": "2026-12-26T06:23:05+00:00"
+    "created_at": "2026-12-26T06:40:12+00:00",
+    "updated_at": "2026-12-26T06:40:13+00:00"
   },
   "scope": {
     "declared_scope": "SYNTHETIC EXAMPLE ONLY — https://demo-plant.example.invalid (reserved .invalid domain, no real target)",
@@ -22,8 +29,8 @@
     "authorization_note": "Operator confirmed authorization for the declared scope."
   },
   "assessment_date": {
-    "created_at": "2026-12-26T06:23:04+00:00",
-    "updated_at": "2026-12-26T06:23:05+00:00"
+    "created_at": "2026-12-26T06:40:12+00:00",
+    "updated_at": "2026-12-26T06:40:13+00:00"
   },
   "summary": {
     "selected_checks": 18,
@@ -51,7 +58,7 @@
       "status": "not_run",
       "evidence": "",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "01",
@@ -60,7 +67,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 01",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "02",
@@ -69,7 +76,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 02",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "03",
@@ -78,7 +85,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 03",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "07",
@@ -87,7 +94,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 07",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "09",
@@ -96,7 +103,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 09",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "10",
@@ -105,7 +112,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 10",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "11",
@@ -114,7 +121,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 11",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "13",
@@ -123,7 +130,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: fixed wildcard CORS to exact allowlist and re-tested",
       "note": "",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "14",
@@ -132,7 +139,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 14",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "19",
@@ -141,7 +148,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 19",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "24",
@@ -150,7 +157,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 24",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "27",
@@ -159,7 +166,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 27",
       "note": "",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "12",
@@ -168,7 +175,7 @@
       "status": "failed",
       "evidence": "SYNTHETIC: 20 rapid login requests returned 200 instead of 429",
       "note": "",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "21",
@@ -177,7 +184,7 @@
       "status": "blocked",
       "evidence": "",
       "note": "SYNTHETIC: registry advisory DB lookup requires network/credentials",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "check_id": "04",
@@ -186,7 +193,7 @@
       "status": "manual_review",
       "evidence": "",
       "note": "SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live host",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "check_id": "25",
@@ -195,7 +202,7 @@
       "status": "manual_review",
       "evidence": "",
       "note": "SYNTHETIC: rotate and restrict provider key in dashboard",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "check_id": "26",
@@ -204,7 +211,7 @@
       "status": "manual_review",
       "evidence": "",
       "note": "SYNTHETIC: independent security review not yet performed",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     }
   ],
   "passed_checks": [
@@ -215,7 +222,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 01",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "02",
@@ -224,7 +231,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 02",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "03",
@@ -233,7 +240,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 03",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "07",
@@ -242,7 +249,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 07",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "09",
@@ -251,7 +258,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 09",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "10",
@@ -260,7 +267,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 10",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "11",
@@ -269,7 +276,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 11",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "13",
@@ -278,7 +285,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: fixed wildcard CORS to exact allowlist and re-tested",
       "note": "",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "14",
@@ -287,7 +294,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 14",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "19",
@@ -296,7 +303,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 19",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "24",
@@ -305,7 +312,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 24",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     },
     {
       "check_id": "27",
@@ -314,7 +321,7 @@
       "status": "passed",
       "evidence": "SYNTHETIC: example verification log for check 27",
       "note": "",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     }
   ],
   "failed_checks": [
@@ -325,7 +332,7 @@
       "status": "failed",
       "evidence": "SYNTHETIC: 20 rapid login requests returned 200 instead of 429",
       "note": "",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     }
   ],
   "blocked_and_skipped_checks": [
@@ -336,7 +343,7 @@
       "status": "blocked",
       "evidence": "",
       "note": "SYNTHETIC: registry advisory DB lookup requires network/credentials",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "check_id": "B1",
@@ -345,7 +352,7 @@
       "status": "not_run",
       "evidence": "",
       "note": "",
-      "updated_at": "2026-12-26T06:23:04+00:00"
+      "updated_at": "2026-12-26T06:40:12+00:00"
     }
   ],
   "manual_review_items": [
@@ -356,7 +363,7 @@
       "status": "manual_review",
       "evidence": "",
       "note": "SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live host",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "check_id": "25",
@@ -365,7 +372,7 @@
       "status": "manual_review",
       "evidence": "",
       "note": "SYNTHETIC: rotate and restrict provider key in dashboard",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "check_id": "26",
@@ -374,7 +381,7 @@
       "status": "manual_review",
       "evidence": "",
       "note": "SYNTHETIC: independent security review not yet performed",
-      "updated_at": "2026-12-26T06:23:05+00:00"
+      "updated_at": "2026-12-26T06:40:13+00:00"
     }
   ],
   "findings": [
@@ -412,14 +419,14 @@
       "check_id": "12",
       "label": "SYNTHETIC login rate-limit probe",
       "content": "SYNTHETIC: 20 POST /login requests in 2s -> 20x HTTP 200; expected HTTP 429",
-      "created_at": "2026-12-26T06:23:05+00:00"
+      "created_at": "2026-12-26T06:40:13+00:00"
     },
     {
       "id": 2,
       "check_id": "03",
       "label": "SYNTHETIC auth isolation test",
       "content": "SYNTHETIC: user B cannot read user A records (HTTP 404)",
-      "created_at": "2026-12-26T06:23:05+00:00"
+      "created_at": "2026-12-26T06:40:13+00:00"
     }
   ],
   "remediation_recommendations": [

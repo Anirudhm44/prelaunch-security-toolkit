@@ -7,6 +7,15 @@ from prelaunch_security import cli, catalog
 from prelaunch_security.store import StateStore
 
 
+def test_about_prints_author_and_profile_links(capsys):
+    assert cli.main(["about"]) == 0
+    out = capsys.readouterr().out
+    assert "AI Application Security Assessment Toolkit" in out
+    assert "Created by: Anirudh M." in out
+    assert "GitHub: https://github.com/Anirudhm44" in out
+    assert "LinkedIn: https://www.linkedin.com/in/anirudhm4" in out
+
+
 def test_list_priority_show_prompt_context(capsys):
     assert cli.main(["list", "--severity", "CRITICAL"]) == 0
     out = capsys.readouterr().out

@@ -4,16 +4,16 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 4 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R /Annots [12 0 R 13 0 R 14 0 R 15 0 R 16 0 R] >>
 endobj
 5 0 obj
-<< /Length 2675 >>
+<< /Length 2554 >>
 stream
 BT
 /F1 9 Tf
@@ -24,7 +24,14 @@ T* () Tj
 T* (**Product:** AI Application Security Assessment Toolkit · **Created and developed by Anirudh) Tj
 T* (M.**) Tj
 T* (**Assessment:** #1 Example: Demo App staging assessment \(SYNTHETIC\) · status: completed) Tj
-T* (**Generated at:** 2026-12-26T06:23:05+00:00) Tj
+T* (**Generated at:** 2026-12-26T06:40:13+00:00) Tj
+T* () Tj
+T* (## Author and maintainer) Tj
+T* (- Project: AI Application Security Assessment Toolkit) Tj
+T* (- Created by: Anirudh M. \(https://github.com/Anirudhm44\)) Tj
+T* (- Maintained by: Anirudh M. \(https://github.com/Anirudhm44\)) Tj
+T* (- GitHub: https://github.com/Anirudhm44) Tj
+T* (- LinkedIn: https://www.linkedin.com/in/anirudhm4) Tj
 T* () Tj
 T* (## 1. Product and assessment information) Tj
 T* (- Product: AI Application Security Assessment Toolkit v1.1.0 \(Anirudh M.\)) Tj
@@ -42,8 +49,8 @@ T* (- Authorization: confirmed by operator) Tj
 T* (- Operator confirmed authorization for the declared scope.) Tj
 T* () Tj
 T* (## 4. Assessment date) Tj
-T* (- Created: 2026-12-26T06:23:04+00:00) Tj
-T* (- Last updated: 2026-12-26T06:23:05+00:00) Tj
+T* (- Created: 2026-12-26T06:40:12+00:00) Tj
+T* (- Last updated: 2026-12-26T06:40:13+00:00) Tj
 T* () Tj
 T* (## 5. Security checks performed) Tj
 T* (- Selected checks: 18) Tj
@@ -62,13 +69,6 @@ T* (| 10 | Use parameterized queries | CRITICAL | passed | SYNTHETIC: example ve
 T* (check 10 |) Tj
 T* (| 11 | Check my environment variables | CRITICAL | passed | SYNTHETIC: example verification log) Tj
 T* (for check 11 |) Tj
-T* (| 13 | Restrict my CORS settings | MEDIUM | passed | SYNTHETIC: fixed wildcard CORS to exact) Tj
-T* (allowlist and re-tested |) Tj
-T* (| 14 | Add security headers | MEDIUM | passed | SYNTHETIC: example verification log for check 14) Tj
-T* (|) Tj
-T* (| 19 | Verify prices and payments | CRITICAL | passed | SYNTHETIC: example verification log for) Tj
-T* (check 19 |) Tj
-T* (| 24 | Scan my Git history for leaked secrets | CRITICAL | passed | SYNTHETIC: example) Tj
 ET
 endstream
 endobj
@@ -76,13 +76,20 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 2912 >>
+<< /Length 3046 >>
 stream
 BT
 /F1 9 Tf
 48 744 Td
 12 TL
-(verification log for check 24 |) Tj
+(| 13 | Restrict my CORS settings | MEDIUM | passed | SYNTHETIC: fixed wildcard CORS to exact) Tj
+T* (allowlist and re-tested |) Tj
+T* (| 14 | Add security headers | MEDIUM | passed | SYNTHETIC: example verification log for check 14) Tj
+T* (|) Tj
+T* (| 19 | Verify prices and payments | CRITICAL | passed | SYNTHETIC: example verification log for) Tj
+T* (check 19 |) Tj
+T* (| 24 | Scan my Git history for leaked secrets | CRITICAL | passed | SYNTHETIC: example) Tj
+T* (verification log for check 24 |) Tj
 T* (| 27 | Test the protections and give me a report | VERIFY | passed | SYNTHETIC: example) Tj
 T* (verification log for check 27 |) Tj
 T* (| 12 | Add rate limiting | HIGH | failed | SYNTHETIC: 20 rapid login requests returned 200) Tj
@@ -125,27 +132,27 @@ T* (## 9. Manual review items) Tj
 T* () Tj
 T* (- 04 Enforce HTTPS: SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live) Tj
 T* (host) Tj
-T* (- 25 Revoke and replace compromised keys: SYNTHETIC: rotate and restrict provider key in) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R /Annots [17 0 R] >>
+endobj
+9 0 obj
+<< /Length 2745 >>
+stream
+BT
+/F1 9 Tf
+48 744 Td
+12 TL
+(- 25 Revoke and replace compromised keys: SYNTHETIC: rotate and restrict provider key in) Tj
 T* (dashboard) Tj
 T* (- 26 Run a thorough security review: SYNTHETIC: independent security review not yet performed) Tj
 T* () Tj
 T* (## 10. Findings and severity) Tj
 T* () Tj
 T* (| ID | Check | Title | Severity | Status | Evidence |) Tj
-ET
-endstream
-endobj
-8 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
-endobj
-9 0 obj
-<< /Length 2685 >>
-stream
-BT
-/F1 9 Tf
-48 744 Td
-12 TL
-(|---|---|---|---|---|---|) Tj
+T* (|---|---|---|---|---|---|) Tj
 T* (| 1 | 12 | SYNTHETIC: Login endpoint lacks per-IP rate limiting | HIGH | open | SYNTHETIC probe:) Tj
 T* (20 rapid login attempts all accepted |) Tj
 T* (| 2 | 13 | SYNTHETIC: Wildcard CORS origin on /api/plants | MEDIUM | fixed | SYNTHETIC: Origin) Tj
@@ -188,30 +195,83 @@ T* () Tj
 T* (Automated scanners are pragmatic heuristics and do not replace code review or penetration) Tj
 T* (testing. Dashboard-only controls \(provider key restrictions, HTTPS/HSTS, DNS SPF/DKIM/DMARC,) Tj
 T* (MFA, billing caps, backup restore tests\) require operator verification. Only checks with) Tj
-T* (recorded evidence are marked passed. ) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R /Annots [18 0 R 19 0 R 20 0 R] >>
+endobj
+11 0 obj
+<< /Length 418 >>
+stream
+BT
+/F1 9 Tf
+48 744 Td
+12 TL
+(recorded evidence are marked passed. ) Tj
 T* () Tj
 T* (Check status counts: passed=12, failed=1, blocked=1, skipped=0, not_run=1, manual_review=3.) Tj
 T* () Tj
 T* (---) Tj
-T* (AI Application Security Assessment Toolkit · Created and developed by Anirudh M.) Tj
+T* (Created and maintained by Anirudh M. \(https://github.com/Anirudhm44\)) Tj
+T* (GitHub: GitHub \(https://github.com/Anirudhm44\)) Tj
+T* (LinkedIn: LinkedIn \(https://www.linkedin.com/in/anirudhm4\)) Tj
 T* () Tj
 ET
 endstream
 endobj
+12 0 obj
+<< /Type /Annot /Subtype /Link /Rect [167.6 616.0 301.0 628.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://github.com/Anirudhm44) >> >>
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Link /Rect [181.4 602.0 314.8 614.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://github.com/Anirudhm44) >> >>
+endobj
+14 0 obj
+<< /Type /Annot /Subtype /Link /Rect [94.0 588.0 227.4 600.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://github.com/Anirudhm44) >> >>
+endobj
+15 0 obj
+<< /Type /Annot /Subtype /Link /Rect [103.2 574.0 273.4 586.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://www.linkedin.com/in/anirudhm4) >> >>
+endobj
+16 0 obj
+<< /Type /Annot /Subtype /Link /Rect [245.8 406.0 402.2 418.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://demo-plant.example.invalid) >> >>
+endobj
+17 0 obj
+<< /Type /Annot /Subtype /Link /Rect [48.0 588.0 199.8 600.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://untrusted.example.invalid) >> >>
+endobj
+18 0 obj
+<< /Type /Annot /Subtype /Link /Rect [222.8 672.0 356.2 684.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://github.com/Anirudhm44) >> >>
+endobj
+19 0 obj
+<< /Type /Annot /Subtype /Link /Rect [121.6 658.0 255.0 670.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://github.com/Anirudhm44) >> >>
+endobj
+20 0 obj
+<< /Type /Annot /Subtype /Link /Rect [140.0 644.0 310.2 656.0] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://www.linkedin.com/in/anirudhm4) >> >>
+endobj
 xref
-0 10
+0 21
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000133 00000 n 
-0000000230 00000 n 
-0000000356 00000 n 
-0000003082 00000 n 
-0000003208 00000 n 
-0000006171 00000 n 
-0000006297 00000 n 
+0000000140 00000 n 
+0000000237 00000 n 
+0000000408 00000 n 
+0000003013 00000 n 
+0000003139 00000 n 
+0000006236 00000 n 
+0000006379 00000 n 
+0000009175 00000 n 
+0000009334 00000 n 
+0000009803 00000 n 
+0000009969 00000 n 
+0000010135 00000 n 
+0000010300 00000 n 
+0000010474 00000 n 
+0000010645 00000 n 
+0000010814 00000 n 
+0000010980 00000 n 
+0000011146 00000 n 
 trailer
-<< /Size 10 /Root 1 0 R >>
+<< /Size 21 /Root 1 0 R >>
 startxref
-9033
+11320
 %%EOF

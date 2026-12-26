@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import catalog, templates
+from . import about, catalog, templates
 from .assessment import AssessmentManager
 from .report import export_assessment, generate_report
 from .scanners import code as code_scan
@@ -138,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     cat = catalog.load_catalog()
     parser = argparse.ArgumentParser(prog="prelaunch-security", description="AI Application Security Assessment Toolkit CLI (27 checks, 36 prompts)")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("about", help="Show product, author and official profile links")
 
     p = sub.add_parser("list", help="List numbered checks")
     p.add_argument("--area", help="Filter by security area")
@@ -290,6 +292,10 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     store = StateStore(args.state_db) if hasattr(args, "state_db") and args.state_db else None
+
+    if args.command == "about":
+        print(about.about_text())
+        return 0
 
     if args.command == "list":
         rows = cat["checks"]

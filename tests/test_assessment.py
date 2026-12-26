@@ -119,6 +119,41 @@ def test_compare_and_export_md_json_pdf_and_path_validation(tmp_path, capsys):
                      "--state-db", str(db)]) == 2
 
 
+def test_report_attribution_in_md_json_pdf(tmp_path):
+    db = tmp_path / "state.db"
+    mgr = AssessmentManager(StateStore(db))
+    mgr.create("Attribution", "App", scope="http://127.0.0.1:8765", authorized=True)
+    mgr.select(1, ["01"])
+    mgr.set_check(1, "01", "passed", evidence="SYNTHETIC verification")
+    md = tmp_path / "report.md"
+    js = tmp_path / "report.json"
+    pdf = tmp_path / "report.pdf"
+    for fmt, out in [("md", md), ("json", js), ("pdf", pdf)]:
+        assert cli.main(["assessment", "export", "1", "--format", fmt, "--out", str(out),
+                         "--state-db", str(db)]) == 0
+    text = md.read_text(encoding="utf-8")
+    assert "## Author and maintainer" in text
+    assert "[Anirudh M.](https://github.com/Anirudhm44)" in text
+    assert "[GitHub](https://github.com/Anirudhm44)" in text
+    assert "[LinkedIn](https://www.linkedin.com/in/anirudhm4)" in text
+    assert "Created and maintained by [Anirudh M.](https://github.com/Anirudhm44)" in text
+    data = json.loads(js.read_text(encoding="utf-8"))
+    assert data["attribution"] == {
+        "project": "AI Application Security Assessment Toolkit",
+        "created_by": "Anirudh M.",
+        "maintained_by": "Anirudh M.",
+        "github": "https://github.com/Anirudhm44",
+        "linkedin": "https://www.linkedin.com/in/anirudhm4",
+    }
+    raw = pdf.read_bytes()
+    assert raw.startswith(b"%PDF-1.4") and raw.rstrip().endswith(b"%%EOF")
+    assert b"/Subtype /Link" in raw
+    assert b"/S /URI" in raw
+    assert b"Created and maintained by Anirudh M." in raw
+    assert b"(https://github.com/Anirudhm44)" in raw
+    assert b"(https://www.linkedin.com/in/anirudhm4)" in raw
+
+
 def test_delete_requires_confirmation(tmp_path, capsys):
     db = tmp_path / "state.db"
     mgr = AssessmentManager(StateStore(db))

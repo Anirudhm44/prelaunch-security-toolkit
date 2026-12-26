@@ -52,4 +52,6 @@ This Code of Conduct is adapted from the [Contributor Covenant](https://www.cont
 ---
 
 **AI Application Security Assessment Toolkit**  
-*Created and developed by Anirudh M.*
+Created and maintained by [Anirudh M.](https://github.com/Anirudhm44)  
+GitHub: [https://github.com/Anirudhm44](https://github.com/Anirudhm44)  
+LinkedIn: [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)

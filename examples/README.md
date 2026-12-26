@@ -15,3 +15,9 @@ bash examples/generate_synthetic_example.sh
 ```
 
 The example demonstrates honest status separation (`passed`, `failed`, `blocked`, `manual_review`, `not_run`), redacted evidence references, three findings with remediation guidance, outstanding actions, and the report's explicit limitation statement. It is **not** an assessment of the toolkit itself; see `SECURITY_REPORT.md` for the toolkit's own evidence-backed report.
+
+---
+
+Created and maintained by [Anirudh M.](https://github.com/Anirudhm44)  
+GitHub: [https://github.com/Anirudhm44](https://github.com/Anirudhm44)  
+LinkedIn: [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)

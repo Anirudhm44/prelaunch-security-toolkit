@@ -5,14 +5,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from . import templates
+from . import about, templates
 from .assessment import AssessmentManager, CHECK_STATUSES, redact_text, safe_output_path
 from .catalog import load_catalog
 from .pdf_report import write_pdf
 from .store import StateStore, utc_now
 
-PRODUCT_NAME = "AI Application Security Assessment Toolkit"
-AUTHOR = "Anirudh M."
+PRODUCT_NAME = about.PRODUCT_NAME
+AUTHOR = about.AUTHOR
 EXPORT_SUFFIXES = frozenset({".md", ".json", ".pdf"})
 
 
@@ -55,6 +55,7 @@ def build_assessment_data(manager: AssessmentManager, assessment_id: int,
             outstanding.append(f"Finding #{f['id']} ({f['severity']}, {f['check_id']}): {f['title']}")
     return {
         "generated_at": utc_now(),
+        "attribution": about.attribution(),
         "product": {"name": PRODUCT_NAME, "created_by": AUTHOR, "version": "1.1.0"},
         "assessment": assessment,
         "scope": {
@@ -127,12 +128,20 @@ def build_assessment_data(manager: AssessmentManager, assessment_id: int,
 def render_assessment_markdown(data: dict[str, Any]) -> str:
     a = data["assessment"]
     c = data["summary"]["check_status_counts"]
+    attr = data["attribution"]
     lines = [
         "# Security Assessment Report",
         "",
         f"**Product:** {data['product']['name']} · **Created and developed by {data['product']['created_by']}**",
         f"**Assessment:** #{a['id']} {a['name']} · status: {a['status']}",
         f"**Generated at:** {data['generated_at']}",
+        "",
+        "## Author and maintainer",
+        f"- Project: {attr['project']}",
+        f"- Created by: [{attr['created_by']}]({attr['github']})",
+        f"- Maintained by: [{attr['maintained_by']}]({attr['github']})",
+        f"- GitHub: [{attr['github']}]({attr['github']})",
+        f"- LinkedIn: [{attr['linkedin']}]({attr['linkedin']})",
         "",
         "## 1. Product and assessment information",
         f"- Product: {data['product']['name']} v{data['product']['version']} ({data['product']['created_by']})",
@@ -201,7 +210,8 @@ def render_assessment_markdown(data: dict[str, Any]) -> str:
         f"Check status counts: passed={c['passed']}, failed={c['failed']}, blocked={c['blocked']}, "
         f"skipped={c['skipped']}, not_run={c['not_run']}, manual_review={c['manual_review']}.",
         "",
-        f"---\n{data['product']['name']} · Created and developed by {data['product']['created_by']}",
+        "---",
+        about.markdown_footer(),
     ]
     return "\n".join(lines) + "\n"
 

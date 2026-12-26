@@ -12,6 +12,10 @@ license = "MIT"
 authors = [{ name = "Anirudh M." }]
 dependencies = []
 
+[project.urls]
+"Author GitHub" = "https://github.com/Anirudhm44"
+"Author LinkedIn" = "https://www.linkedin.com/in/anirudhm4"
+
 [project.optional-dependencies]
 dev = ["pytest>=7.4", "pre-commit>=3.5"]
 
