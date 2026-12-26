@@ -425,9 +425,11 @@ Released under the MIT License — see `LICENSE`.
 
 **Author:** [Anirudh M.](https://github.com/Anirudhm44) — independent software engineer and creator of the AI Application Security Assessment Toolkit.
 
-- **GitHub:** [github.com/Anirudhm44](https://github.com/Anirudhm44)
-- **LinkedIn:** [linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)
+- **GitHub:** [https://github.com/Anirudhm44](https://github.com/Anirudhm44)
+- **LinkedIn:** [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)
 - **Repository:** not published to GitHub yet; the verified repository URL will be added here when the public release is created.
+
+These same profile links appear in `prelaunch-security about` and in every generated Markdown, JSON, and PDF report.
 
 ---
 
