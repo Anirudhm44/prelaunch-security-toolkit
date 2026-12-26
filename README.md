@@ -125,7 +125,7 @@ Tested from a clean virtual environment with no project-specific environment var
 **Requires:** Python 3.11+, Git. Docker is optional.
 
 ```bash
-git clone <your-fork-or-clone-url>/prelaunch-security-toolkit.git
+git clone https://github.com/Anirudhm44/prelaunch-security-toolkit.git
 cd prelaunch-security-toolkit
 python3 -m venv .venv
 source .venv/bin/activate                 # Windows: .venv\Scripts\activate
@@ -427,7 +427,7 @@ Released under the MIT License — see `LICENSE`.
 
 - **GitHub:** [https://github.com/Anirudhm44](https://github.com/Anirudhm44)
 - **LinkedIn:** [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)
-- **Repository:** not published to GitHub yet; the verified repository URL will be added here when the public release is created.
+- **Repository:** [https://github.com/Anirudhm44/prelaunch-security-toolkit](https://github.com/Anirudhm44/prelaunch-security-toolkit)
 
 These same profile links appear in `prelaunch-security about` and in every generated Markdown, JSON, and PDF report.
 

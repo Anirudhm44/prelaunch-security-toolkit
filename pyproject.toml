@@ -13,6 +13,8 @@ authors = [{ name = "Anirudh M." }]
 dependencies = []
 
 [project.urls]
+"Homepage" = "https://github.com/Anirudhm44/prelaunch-security-toolkit"
+"Repository" = "https://github.com/Anirudhm44/prelaunch-security-toolkit"
 "Author GitHub" = "https://github.com/Anirudhm44"
 "Author LinkedIn" = "https://www.linkedin.com/in/anirudhm4"
 

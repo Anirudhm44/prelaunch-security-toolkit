@@ -36,11 +36,12 @@ def test_readme_cli_and_package_metadata_agree(capsys):
     urls = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["urls"]
     assert urls["Author GitHub"] == EXPECTED_GITHUB
     assert urls["Author LinkedIn"] == EXPECTED_LINKEDIN
+    assert urls["Repository"] == about.REPOSITORY_URL
 
-    # No other GitHub/LinkedIn profile or repository URL creeps into the README.
+    # Only the verified author profile and repository URLs appear in the README.
     github_urls = set(re.findall(r"https?://github\.com/[^\s)\]`>\"']+", readme))
     linkedin_urls = set(re.findall(r"https?://(?:www\.)?linkedin\.com/[^\s)\]`>\"']+", readme))
-    assert github_urls <= {EXPECTED_GITHUB}, github_urls
+    assert github_urls <= {EXPECTED_GITHUB, about.REPOSITORY_URL, about.REPOSITORY_URL + ".git"}, github_urls
     assert linkedin_urls <= {EXPECTED_LINKEDIN}, linkedin_urls
 
 

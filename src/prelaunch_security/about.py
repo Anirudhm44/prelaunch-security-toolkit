@@ -8,6 +8,7 @@ AUTHOR = "Anirudh M."
 GITHUB_URL = "https://github.com/Anirudhm44"
 LINKEDIN_URL = "https://www.linkedin.com/in/anirudhm4"
 REPOSITORY_NAME = "prelaunch-security-toolkit"
+REPOSITORY_URL = f"{GITHUB_URL}/{REPOSITORY_NAME}"
 VERSION = __version__
 
 
