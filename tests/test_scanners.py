@@ -121,3 +121,20 @@ def test_http_probe_refuses_external_host():
 def test_mask_never_returns_full_secret():
     assert secrets_scan.mask("SYNTHETIC_TEST_VALUE_0123456789abcdef") == "SYNT…[REDACTED]"
     assert "SYNTHETIC_TEST_VALUE_0123456789abcdef" not in secrets_scan.mask("SYNTHETIC_TEST_VALUE_0123456789abcdef")
+
+
+def test_git_history_scan_handles_non_utf8_diff_bytes(tmp_path):
+    import subprocess
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / "fixture.bin").write_bytes(b"binary \xe2\x28\xa1 payload\n")
+    subprocess.run(["git", "add", "fixture.bin"], cwd=tmp_path, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+         "commit", "-q", "-m", "add binary fixture"],
+        cwd=tmp_path, check=True,
+    )
+    findings = secrets_scan.scan_git_history(tmp_path)
+    assert len(findings) == 1
+    assert findings[0]["check_id"] == "24"
+    assert findings[0]["status"] in {"PASSED", "MANUAL"}

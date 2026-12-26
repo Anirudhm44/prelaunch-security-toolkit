@@ -154,7 +154,8 @@ def scan_git_history(root: str | Path) -> list[dict[str, Any]]:
     try:
         proc = subprocess.run(
             ["git", "log", "--all", "-p", "--no-color"],
-            cwd=root, capture_output=True, text=True, timeout=60, check=False,
+            cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60, check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return [finding("24", "CRITICAL", "MANUAL", "Unable to run git log --all -p; scan history manually",
