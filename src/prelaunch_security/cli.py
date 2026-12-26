@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tomllib
 from pathlib import Path
 
 from . import about, catalog, templates
@@ -135,6 +136,17 @@ def _handle_assessment(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint with predictable error reporting and exit codes."""
+    try:
+        return _main(argv)
+    except (ValueError, KeyError, PermissionError, OSError, UnicodeError,
+            json.JSONDecodeError, tomllib.TOMLDecodeError) as exc:
+        message = exc.args[0] if isinstance(exc, KeyError) and exc.args else str(exc)
+        print(f"Error: {message}", file=sys.stderr)
+        return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
     cat = catalog.load_catalog()
     parser = argparse.ArgumentParser(prog="prelaunch-security", description="AI Application Security Assessment Toolkit CLI (27 checks, 36 prompts)")
     sub = parser.add_subparsers(dest="command", required=True)

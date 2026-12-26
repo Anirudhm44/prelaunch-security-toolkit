@@ -7,6 +7,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from . import about
+
 
 def render_checklist(cat: dict[str, Any]) -> str:
     by_id = {c["id"]: c for c in cat["checks"]}
@@ -310,6 +312,7 @@ def render_report(cat: dict[str, Any], findings: list[dict[str, Any]], marks: di
                   f"- Passed: {test_summary.get('passed', 0)}, failed: {test_summary.get('failed', 0)}", ""]
     lines += ["## Report quality self-check (PDF p. 66)", ""]
     lines += [f"- [x] {g}" for g in cat["report_good"]] + [""]
+    lines += ["---", about.markdown_footer()]
     return "\n".join(lines)
 
 

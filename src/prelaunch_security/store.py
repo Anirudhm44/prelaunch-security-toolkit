@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -36,7 +37,7 @@ class StateStore:
         return conn
 
     def _init_schema(self) -> None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS checklist_state (
@@ -117,7 +118,7 @@ class StateStore:
         if status not in VALID_STATUSES:
             raise ValueError(f"Invalid status {status!r}; expected one of {sorted(VALID_STATUSES)}")
         now = utc_now()
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """INSERT INTO checklist_state (check_id, status, note, updated_at)
                    VALUES (?, ?, ?, ?)
@@ -128,7 +129,7 @@ class StateStore:
         return self.get_mark(check_id.upper())
 
     def get_mark(self, check_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             row = conn.execute(
                 "SELECT check_id, status, note, updated_at FROM checklist_state WHERE check_id = ?",
                 (check_id.upper(),),
@@ -136,7 +137,7 @@ class StateStore:
         return dict(row) if row else None
 
     def all_marks(self) -> dict[str, dict[str, Any]]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             rows = conn.execute("SELECT * FROM checklist_state").fetchall()
         return {r["check_id"]: dict(r) for r in rows}
 
@@ -144,7 +145,7 @@ class StateStore:
         from collections import Counter
 
         summary = dict(Counter(f["status"] for f in findings))
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             cur = conn.execute(
                 "INSERT INTO audit_runs (target_path, target_url, started_at, summary_json) VALUES (?, ?, ?, ?)",
                 (str(target_path), str(target_url), utc_now(), json.dumps(summary)),
@@ -168,12 +169,12 @@ class StateStore:
         return run_id
 
     def latest_run(self) -> dict[str, Any] | None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             row = conn.execute("SELECT * FROM audit_runs ORDER BY id DESC LIMIT 1").fetchone()
         return dict(row) if row else None
 
     def findings_for_run(self, run_id: int) -> list[dict[str, Any]]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             rows = conn.execute(
                 "SELECT check_id, severity, status, evidence, manual_action FROM audit_findings WHERE run_id = ? ORDER BY id",
                 (run_id,),

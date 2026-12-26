@@ -10,6 +10,7 @@ from ..catalog import load_catalog
 from . import finding
 
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
+MAX_RESPONSE_BYTES = 1024 * 1024  # 1 MiB cap for non-destructive probes
 REQUIRED_HEADERS = {
     "Content-Security-Policy": "14",
     "Strict-Transport-Security": "04",
@@ -23,6 +24,8 @@ REQUIRED_HEADERS = {
 
 def is_allowed_host(url: str) -> bool:
     parsed = parse.urlparse(url)
+    if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password:
+        return False
     host = (parsed.hostname or "").lower()
     if host in LOCAL_HOSTS:
         return True
@@ -35,9 +38,10 @@ def _request(url: str, *, method: str = "GET", data: bytes | None = None,
     req = request.Request(url, data=data, method=method, headers=headers or {})
     try:
         with request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, dict(resp.headers), resp.read()
+            return resp.status, dict(resp.headers), resp.read(MAX_RESPONSE_BYTES + 1)[:MAX_RESPONSE_BYTES]
     except error.HTTPError as exc:
-        return exc.code, dict(exc.headers), exc.read()
+        with exc:
+            return exc.code, dict(exc.headers), exc.read(MAX_RESPONSE_BYTES + 1)[:MAX_RESPONSE_BYTES]
     except (OSError, ValueError) as exc:
         return 0, {}, str(exc).encode("utf-8", errors="replace")
 
@@ -102,7 +106,7 @@ def run(base_url: str, *, probe_login_rate_limit: bool = True) -> list[dict[str,
 
     # Error leakage.
     _, _, err_body = _request(base_url + "/definitely-not-a-real-route")
-    leak = any(tok in err_body.lower() for tok in (b"traceback", b"sqlite", b"select ", b"/users/anirudhm"))
+    leak = any(tok in err_body.lower() for tok in (b"traceback", b"sqlite", b"select ", b"/users/", b"/home/"))
     out.append(finding("20", "HIGH", "FAIL" if leak else "PASSED",
                        "404 response appears to leak internals" if leak else "404 response contains no stack trace or SQL",
                        "Return generic errors with a request ID (Check 20)."))

@@ -6,6 +6,7 @@ never marks a check as passed without evidence and never stores unredacted secre
 from __future__ import annotations
 
 import re
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +69,7 @@ class AssessmentManager:
                 raise ValueError("--authorized requires a --scope describing authorized targets")
             authorized_int = 1
         now = utc_now()
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             cur = conn.execute(
                 """INSERT INTO assessments (name, application, environment, scope, authorized, status, created_at, updated_at)
                    VALUES (?, ?, ?, ?, ?, 'in_progress', ?, ?)""",
@@ -78,14 +79,14 @@ class AssessmentManager:
         return self.get(aid)
 
     def get(self, assessment_id: int) -> dict[str, Any]:
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             row = conn.execute("SELECT * FROM assessments WHERE id = ?", (assessment_id,)).fetchone()
         if row is None:
             raise KeyError(f"Assessment {assessment_id} does not exist")
         return dict(row)
 
     def list(self) -> list[dict[str, Any]]:
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             rows = conn.execute("SELECT * FROM assessments ORDER BY id DESC").fetchall()
         return [dict(r) for r in rows]
 
@@ -93,7 +94,7 @@ class AssessmentManager:
         self.get(assessment_id)
         now = utc_now()
         ids = [self._validate_check(c) for c in check_ids]
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             for cid in ids:
                 conn.execute(
                     """INSERT INTO assessment_checks (assessment_id, check_id, selected, status, severity, updated_at)
@@ -109,7 +110,7 @@ class AssessmentManager:
 
     def checks(self, assessment_id: int) -> list[dict[str, Any]]:
         self.get(assessment_id)
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             rows = conn.execute(
                 "SELECT * FROM assessment_checks WHERE assessment_id = ? AND selected = 1 ORDER BY check_id",
                 (assessment_id,),
@@ -126,7 +127,7 @@ class AssessmentManager:
         if status == "passed" and not (note or evidence):
             raise ValueError("Refusing to mark a check passed without evidence or a verification note")
         now = utc_now()
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             conn.execute(
                 """INSERT INTO assessment_checks (assessment_id, check_id, selected, status, severity, evidence, note, updated_at)
                    VALUES (?, ?, 1, ?, '', ?, ?, ?)
@@ -139,7 +140,7 @@ class AssessmentManager:
         return self.get_check(assessment_id, cid)
 
     def get_check(self, assessment_id: int, check_id: str) -> dict[str, Any]:
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             row = conn.execute(
                 "SELECT * FROM assessment_checks WHERE assessment_id = ? AND check_id = ?",
                 (assessment_id, self._validate_check(check_id)),
@@ -163,7 +164,7 @@ class AssessmentManager:
         status_map = {"PASSED": "passed", "FAIL": "failed", "MANUAL": "manual_review"}
         now = utc_now()
         counts: dict[str, int] = {}
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             # Ensure every primary check has an explicit, honest 'not_run' row.
             for cid in [c["id"] for c in load_catalog()["checks"]]:
                 conn.execute(
@@ -201,7 +202,7 @@ class AssessmentManager:
             raise ValueError(f"Evidence content exceeds {MAX_EVIDENCE_CHARS} characters")
         cid = self._validate_check(check_id) if check_id else ""
         now = utc_now()
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             cur = conn.execute(
                 "INSERT INTO evidence_items (assessment_id, check_id, label, content, created_at) VALUES (?, ?, ?, ?, ?)",
                 (assessment_id, cid, label.strip(), redact_text(content), now),
@@ -210,7 +211,7 @@ class AssessmentManager:
         return self.get_evidence(eid)
 
     def get_evidence(self, evidence_id: int) -> dict[str, Any]:
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             row = conn.execute("SELECT * FROM evidence_items WHERE id = ?", (evidence_id,)).fetchone()
         if row is None:
             raise KeyError(f"Evidence item {evidence_id} does not exist")
@@ -218,7 +219,7 @@ class AssessmentManager:
 
     def evidence(self, assessment_id: int) -> list[dict[str, Any]]:
         self.get(assessment_id)
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             rows = conn.execute(
                 "SELECT * FROM evidence_items WHERE assessment_id = ? ORDER BY id", (assessment_id,)
             ).fetchall()
@@ -235,7 +236,7 @@ class AssessmentManager:
         if not title.strip():
             raise ValueError("Finding --title is required")
         now = utc_now()
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             cur = conn.execute(
                 """INSERT INTO findings (assessment_id, check_id, title, severity, status, evidence, remediation, created_at, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -246,7 +247,7 @@ class AssessmentManager:
         return self.get_finding(fid)
 
     def get_finding(self, finding_id: int) -> dict[str, Any]:
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             row = conn.execute("SELECT * FROM findings WHERE id = ?", (finding_id,)).fetchone()
         if row is None:
             raise KeyError(f"Finding {finding_id} does not exist")
@@ -257,13 +258,13 @@ class AssessmentManager:
             raise ValueError(f"Invalid finding status {status!r}; expected one of {FINDING_STATUSES}")
         self.get_finding(finding_id)
         now = utc_now()
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             conn.execute("UPDATE findings SET status = ?, updated_at = ? WHERE id = ?", (status, now, finding_id))
         return self.get_finding(finding_id)
 
     def findings(self, assessment_id: int) -> list[dict[str, Any]]:
         self.get(assessment_id)
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             rows = conn.execute(
                 "SELECT * FROM findings WHERE assessment_id = ? ORDER BY id", (assessment_id,)
             ).fetchall()
@@ -305,12 +306,12 @@ class AssessmentManager:
             raise ValueError("Assessment status must be 'in_progress' or 'completed'")
         self.get(assessment_id)
         now = utc_now()
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             conn.execute("UPDATE assessments SET status = ?, updated_at = ? WHERE id = ?", (status, now, assessment_id))
         return self.get(assessment_id)
 
     def delete(self, assessment_id: int) -> None:
         """Explicitly delete an assessment and its cascade-linked checks, findings and evidence."""
         self.get(assessment_id)
-        with self._conn() as conn:
+        with closing(self._conn()) as conn, conn:
             conn.execute("DELETE FROM assessments WHERE id = ?", (assessment_id,))
