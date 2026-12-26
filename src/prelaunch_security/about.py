@@ -46,6 +46,6 @@ def markdown_footer() -> str:
     """Attribution footer with clickable Markdown links."""
     return "\n".join([
         f"Created and maintained by [{AUTHOR}]({GITHUB_URL})",
-        f"GitHub: [GitHub]({GITHUB_URL})",
-        f"LinkedIn: [LinkedIn]({LINKEDIN_URL})",
+        f"GitHub: [{GITHUB_URL}]({GITHUB_URL})",
+        f"LinkedIn: [{LINKEDIN_URL}]({LINKEDIN_URL})",
     ])

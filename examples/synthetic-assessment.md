@@ -2,7 +2,7 @@
 
 **Product:** AI Application Security Assessment Toolkit · **Created and developed by Anirudh M.**
 **Assessment:** #1 Example: Demo App staging assessment (SYNTHETIC) · status: completed
-**Generated at:** 2026-12-26T06:40:13+00:00
+**Generated at:** 2026-12-26T06:43:23+00:00
 
 ## Author and maintainer
 - Project: AI Application Security Assessment Toolkit
@@ -26,8 +26,8 @@
 - Operator confirmed authorization for the declared scope.
 
 ## 4. Assessment date
-- Created: 2026-12-26T06:40:12+00:00
-- Last updated: 2026-12-26T06:40:13+00:00
+- Created: 2026-12-26T06:43:22+00:00
+- Last updated: 2026-12-26T06:43:23+00:00
 
 ## 5. Security checks performed
 - Selected checks: 18
@@ -121,5 +121,5 @@ Check status counts: passed=12, failed=1, blocked=1, skipped=0, not_run=1, manua
 
 ---
 Created and maintained by [Anirudh M.](https://github.com/Anirudhm44)
-GitHub: [GitHub](https://github.com/Anirudhm44)
-LinkedIn: [LinkedIn](https://www.linkedin.com/in/anirudhm4)
+GitHub: [https://github.com/Anirudhm44](https://github.com/Anirudhm44)
+LinkedIn: [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)

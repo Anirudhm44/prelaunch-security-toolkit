@@ -134,8 +134,8 @@ def test_report_attribution_in_md_json_pdf(tmp_path):
     text = md.read_text(encoding="utf-8")
     assert "## Author and maintainer" in text
     assert "[Anirudh M.](https://github.com/Anirudhm44)" in text
-    assert "[GitHub](https://github.com/Anirudhm44)" in text
-    assert "[LinkedIn](https://www.linkedin.com/in/anirudhm4)" in text
+    assert "[https://github.com/Anirudhm44](https://github.com/Anirudhm44)" in text
+    assert "[https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)" in text
     assert "Created and maintained by [Anirudh M.](https://github.com/Anirudhm44)" in text
     data = json.loads(js.read_text(encoding="utf-8"))
     assert data["attribution"] == {
