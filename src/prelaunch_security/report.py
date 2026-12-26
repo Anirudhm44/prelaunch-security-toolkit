@@ -201,7 +201,7 @@ def render_assessment_markdown(data: dict[str, Any]) -> str:
         f"Check status counts: passed={c['passed']}, failed={c['failed']}, blocked={c['blocked']}, "
         f"skipped={c['skipped']}, not_run={c['not_run']}, manual_review={c['manual_review']}.",
         "",
-        f"---\n{data['product']['name']} · Created and developed by {data['product']['created_by']}.",
+        f"---\n{data['product']['name']} · Created and developed by {data['product']['created_by']}",
     ]
     return "\n".join(lines) + "\n"
 

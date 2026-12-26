@@ -1,0 +1,217 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2675 >>
+stream
+BT
+/F1 9 Tf
+48 744 Td
+12 TL
+(# Security Assessment Report) Tj
+T* () Tj
+T* (**Product:** AI Application Security Assessment Toolkit ∑ **Created and developed by Anirudh) Tj
+T* (M.**) Tj
+T* (**Assessment:** #1 Example: Demo App staging assessment \(SYNTHETIC\) ∑ status: completed) Tj
+T* (**Generated at:** 2026-12-26T06:23:05+00:00) Tj
+T* () Tj
+T* (## 1. Product and assessment information) Tj
+T* (- Product: AI Application Security Assessment Toolkit v1.1.0 \(Anirudh M.\)) Tj
+T* (- Assessment ID/name: 1 / Example: Demo App staging assessment \(SYNTHETIC\)) Tj
+T* (- Assessment status: completed) Tj
+T* () Tj
+T* (## 2. Application details) Tj
+T* (- Application: ExamplePlant \(SYNTHETIC\)) Tj
+T* (- Environment: staging) Tj
+T* () Tj
+T* (## 3. Assessment scope) Tj
+T* (- Declared scope: SYNTHETIC EXAMPLE ONLY ? https://demo-plant.example.invalid \(reserved .invalid) Tj
+T* (domain, no real target\)) Tj
+T* (- Authorization: confirmed by operator) Tj
+T* (- Operator confirmed authorization for the declared scope.) Tj
+T* () Tj
+T* (## 4. Assessment date) Tj
+T* (- Created: 2026-12-26T06:23:04+00:00) Tj
+T* (- Last updated: 2026-12-26T06:23:05+00:00) Tj
+T* () Tj
+T* (## 5. Security checks performed) Tj
+T* (- Selected checks: 18) Tj
+T* (| Check | Title | Severity | Status | Evidence / note |) Tj
+T* (|---|---|---|---|---|) Tj
+T* (| B1 | Secure your AI features | HIGH | not_run | - |) Tj
+T* (| 01 | Set up proper authentication | CRITICAL | passed | SYNTHETIC: example verification log) Tj
+T* (for check 01 |) Tj
+T* (| 02 | Hide API keys | CRITICAL | passed | SYNTHETIC: example verification log for check 02 |) Tj
+T* (| 03 | Secure my database | CRITICAL | passed | SYNTHETIC: example verification log for check 03) Tj
+T* (|) Tj
+T* (| 07 | Protect against XSS | HIGH | passed | SYNTHETIC: example verification log for check 07 |) Tj
+T* (| 09 | Lock down my admin routes | CRITICAL | passed | SYNTHETIC: example verification log for) Tj
+T* (check 09 |) Tj
+T* (| 10 | Use parameterized queries | CRITICAL | passed | SYNTHETIC: example verification log for) Tj
+T* (check 10 |) Tj
+T* (| 11 | Check my environment variables | CRITICAL | passed | SYNTHETIC: example verification log) Tj
+T* (for check 11 |) Tj
+T* (| 13 | Restrict my CORS settings | MEDIUM | passed | SYNTHETIC: fixed wildcard CORS to exact) Tj
+T* (allowlist and re-tested |) Tj
+T* (| 14 | Add security headers | MEDIUM | passed | SYNTHETIC: example verification log for check 14) Tj
+T* (|) Tj
+T* (| 19 | Verify prices and payments | CRITICAL | passed | SYNTHETIC: example verification log for) Tj
+T* (check 19 |) Tj
+T* (| 24 | Scan my Git history for leaked secrets | CRITICAL | passed | SYNTHETIC: example) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2912 >>
+stream
+BT
+/F1 9 Tf
+48 744 Td
+12 TL
+(verification log for check 24 |) Tj
+T* (| 27 | Test the protections and give me a report | VERIFY | passed | SYNTHETIC: example) Tj
+T* (verification log for check 27 |) Tj
+T* (| 12 | Add rate limiting | HIGH | failed | SYNTHETIC: 20 rapid login requests returned 200) Tj
+T* (instead of 429 |) Tj
+T* (| 21 | Update vulnerable dependencies | HIGH | blocked | SYNTHETIC: registry advisory DB lookup) Tj
+T* (requires network/credentials |) Tj
+T* (| 04 | Enforce HTTPS | HIGH | manual_review | SYNTHETIC: production HTTPS 301/308 redirect and) Tj
+T* (HSTS to be verified on live host |) Tj
+T* (| 25 | Revoke and replace compromised keys | CRITICAL | manual_review | SYNTHETIC: rotate and) Tj
+T* (restrict provider key in dashboard |) Tj
+T* (| 26 | Run a thorough security review | REVIEW | manual_review | SYNTHETIC: independent security) Tj
+T* (review not yet performed |) Tj
+T* () Tj
+T* (## 6. Passed checks) Tj
+T* () Tj
+T* (- 01 Set up proper authentication: SYNTHETIC: example verification log for check 01) Tj
+T* (- 02 Hide API keys: SYNTHETIC: example verification log for check 02) Tj
+T* (- 03 Secure my database: SYNTHETIC: example verification log for check 03) Tj
+T* (- 07 Protect against XSS: SYNTHETIC: example verification log for check 07) Tj
+T* (- 09 Lock down my admin routes: SYNTHETIC: example verification log for check 09) Tj
+T* (- 10 Use parameterized queries: SYNTHETIC: example verification log for check 10) Tj
+T* (- 11 Check my environment variables: SYNTHETIC: example verification log for check 11) Tj
+T* (- 13 Restrict my CORS settings: SYNTHETIC: fixed wildcard CORS to exact allowlist and re-tested) Tj
+T* (- 14 Add security headers: SYNTHETIC: example verification log for check 14) Tj
+T* (- 19 Verify prices and payments: SYNTHETIC: example verification log for check 19) Tj
+T* (- 24 Scan my Git history for leaked secrets: SYNTHETIC: example verification log for check 24) Tj
+T* (- 27 Test the protections and give me a report: SYNTHETIC: example verification log for check 27) Tj
+T* () Tj
+T* (## 7. Failed checks) Tj
+T* () Tj
+T* (- 12 Add rate limiting: SYNTHETIC: 20 rapid login requests returned 200 instead of 429) Tj
+T* () Tj
+T* (## 8. Blocked and skipped checks) Tj
+T* () Tj
+T* (- 21 Update vulnerable dependencies: SYNTHETIC: registry advisory DB lookup requires) Tj
+T* (network/credentials) Tj
+T* (- B1 Secure your AI features: not_run) Tj
+T* () Tj
+T* (## 9. Manual review items) Tj
+T* () Tj
+T* (- 04 Enforce HTTPS: SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live) Tj
+T* (host) Tj
+T* (- 25 Revoke and replace compromised keys: SYNTHETIC: rotate and restrict provider key in) Tj
+T* (dashboard) Tj
+T* (- 26 Run a thorough security review: SYNTHETIC: independent security review not yet performed) Tj
+T* () Tj
+T* (## 10. Findings and severity) Tj
+T* () Tj
+T* (| ID | Check | Title | Severity | Status | Evidence |) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 2685 >>
+stream
+BT
+/F1 9 Tf
+48 744 Td
+12 TL
+(|---|---|---|---|---|---|) Tj
+T* (| 1 | 12 | SYNTHETIC: Login endpoint lacks per-IP rate limiting | HIGH | open | SYNTHETIC probe:) Tj
+T* (20 rapid login attempts all accepted |) Tj
+T* (| 2 | 13 | SYNTHETIC: Wildcard CORS origin on /api/plants | MEDIUM | fixed | SYNTHETIC: Origin) Tj
+T* (https://untrusted.example.invalid previously reflected |) Tj
+T* (| 3 | 25 | SYNTHETIC: Provider key rotation not confirmed | HIGH | in_progress | SYNTHETIC) Tj
+T* (placeholder: [SYNTHETIC-KEY-NOT-REAL] |) Tj
+T* () Tj
+T* (## 11. Evidence references) Tj
+T* () Tj
+T* (- E1 [12] SYNTHETIC login rate-limit probe ? SYNTHETIC: 20 POST /login requests in 2s -> 20x) Tj
+T* (HTTP 200; expected HTTP 429) Tj
+T* (- E2 [03] SYNTHETIC auth isolation test ? SYNTHETIC: user B cannot read user A records \(HTTP) Tj
+T* (404\)) Tj
+T* () Tj
+T* (## 12. Remediation recommendations) Tj
+T* () Tj
+T* (- Finding #1 \(12, HIGH\): SYNTHETIC: enforce per-IP and per-account limits, return HTTP 429, and) Tj
+T* (log abuse) Tj
+T* (- Finding #3 \(25, HIGH\): SYNTHETIC: rotate key, apply least privilege, set billing cap, revoke) Tj
+T* (prior key) Tj
+T* () Tj
+T* (## 13. Outstanding actions) Tj
+T* () Tj
+T* (- 04 \(manual_review\): SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on) Tj
+T* (live host) Tj
+T* (- 25 \(manual_review\): SYNTHETIC: rotate and restrict provider key in dashboard) Tj
+T* (- 26 \(manual_review\): SYNTHETIC: independent security review not yet performed) Tj
+T* (- 21 \(blocked\): SYNTHETIC: registry advisory DB lookup requires network/credentials) Tj
+T* (- Finding #1 \(HIGH, 12\): SYNTHETIC: Login endpoint lacks per-IP rate limiting) Tj
+T* (- Finding #3 \(HIGH, 25\): SYNTHETIC: Provider key rotation not confirmed) Tj
+T* () Tj
+T* (## 14. Overall assessment summary) Tj
+T* () Tj
+T* (12 of 18 selected checks passed; 1 failed; 3 require manual review; 3 findings recorded. This) Tj
+T* (report is an evidence snapshot, not a certification or a claim that the application is) Tj
+T* (completely secure.) Tj
+T* () Tj
+T* (## 15. Limitations and verification status) Tj
+T* () Tj
+T* (Automated scanners are pragmatic heuristics and do not replace code review or penetration) Tj
+T* (testing. Dashboard-only controls \(provider key restrictions, HTTPS/HSTS, DNS SPF/DKIM/DMARC,) Tj
+T* (MFA, billing caps, backup restore tests\) require operator verification. Only checks with) Tj
+T* (recorded evidence are marked passed. ) Tj
+T* () Tj
+T* (Check status counts: passed=12, failed=1, blocked=1, skipped=0, not_run=1, manual_review=3.) Tj
+T* () Tj
+T* (---) Tj
+T* (AI Application Security Assessment Toolkit ∑ Created and developed by Anirudh M.) Tj
+T* () Tj
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000230 00000 n 
+0000000356 00000 n 
+0000003082 00000 n 
+0000003208 00000 n 
+0000006171 00000 n 
+0000006297 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+9033
+%%EOF

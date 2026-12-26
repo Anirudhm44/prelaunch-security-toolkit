@@ -1,0 +1,449 @@
+{
+  "generated_at": "2026-12-26T06:23:05+00:00",
+  "product": {
+    "name": "AI Application Security Assessment Toolkit",
+    "created_by": "Anirudh M.",
+    "version": "1.1.0"
+  },
+  "assessment": {
+    "id": 1,
+    "name": "Example: Demo App staging assessment (SYNTHETIC)",
+    "application": "ExamplePlant (SYNTHETIC)",
+    "environment": "staging",
+    "scope": "SYNTHETIC EXAMPLE ONLY — https://demo-plant.example.invalid (reserved .invalid domain, no real target)",
+    "authorized": 1,
+    "status": "completed",
+    "created_at": "2026-12-26T06:23:04+00:00",
+    "updated_at": "2026-12-26T06:23:05+00:00"
+  },
+  "scope": {
+    "declared_scope": "SYNTHETIC EXAMPLE ONLY — https://demo-plant.example.invalid (reserved .invalid domain, no real target)",
+    "authorized": true,
+    "authorization_note": "Operator confirmed authorization for the declared scope."
+  },
+  "assessment_date": {
+    "created_at": "2026-12-26T06:23:04+00:00",
+    "updated_at": "2026-12-26T06:23:05+00:00"
+  },
+  "summary": {
+    "selected_checks": 18,
+    "check_status_counts": {
+      "not_run": 1,
+      "passed": 12,
+      "failed": 1,
+      "blocked": 1,
+      "skipped": 0,
+      "manual_review": 3
+    },
+    "findings_total": 3,
+    "findings_by_status": {
+      "open": 1,
+      "fixed": 1,
+      "in_progress": 1
+    },
+    "evidence_count": 2
+  },
+  "checks_performed": [
+    {
+      "check_id": "B1",
+      "title": "Secure your AI features",
+      "severity": "HIGH",
+      "status": "not_run",
+      "evidence": "",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "01",
+      "title": "Set up proper authentication",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 01",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "02",
+      "title": "Hide API keys",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 02",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "03",
+      "title": "Secure my database",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 03",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "07",
+      "title": "Protect against XSS",
+      "severity": "HIGH",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 07",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "09",
+      "title": "Lock down my admin routes",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 09",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "10",
+      "title": "Use parameterized queries",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 10",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "11",
+      "title": "Check my environment variables",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 11",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "13",
+      "title": "Restrict my CORS settings",
+      "severity": "MEDIUM",
+      "status": "passed",
+      "evidence": "SYNTHETIC: fixed wildcard CORS to exact allowlist and re-tested",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "14",
+      "title": "Add security headers",
+      "severity": "MEDIUM",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 14",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "19",
+      "title": "Verify prices and payments",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 19",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "24",
+      "title": "Scan my Git history for leaked secrets",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 24",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "27",
+      "title": "Test the protections and give me a report",
+      "severity": "VERIFY",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 27",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "12",
+      "title": "Add rate limiting",
+      "severity": "HIGH",
+      "status": "failed",
+      "evidence": "SYNTHETIC: 20 rapid login requests returned 200 instead of 429",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "21",
+      "title": "Update vulnerable dependencies",
+      "severity": "HIGH",
+      "status": "blocked",
+      "evidence": "",
+      "note": "SYNTHETIC: registry advisory DB lookup requires network/credentials",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "04",
+      "title": "Enforce HTTPS",
+      "severity": "HIGH",
+      "status": "manual_review",
+      "evidence": "",
+      "note": "SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live host",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "25",
+      "title": "Revoke and replace compromised keys",
+      "severity": "CRITICAL",
+      "status": "manual_review",
+      "evidence": "",
+      "note": "SYNTHETIC: rotate and restrict provider key in dashboard",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "26",
+      "title": "Run a thorough security review",
+      "severity": "REVIEW",
+      "status": "manual_review",
+      "evidence": "",
+      "note": "SYNTHETIC: independent security review not yet performed",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    }
+  ],
+  "passed_checks": [
+    {
+      "check_id": "01",
+      "title": "Set up proper authentication",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 01",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "02",
+      "title": "Hide API keys",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 02",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "03",
+      "title": "Secure my database",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 03",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "07",
+      "title": "Protect against XSS",
+      "severity": "HIGH",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 07",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "09",
+      "title": "Lock down my admin routes",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 09",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "10",
+      "title": "Use parameterized queries",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 10",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "11",
+      "title": "Check my environment variables",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 11",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "13",
+      "title": "Restrict my CORS settings",
+      "severity": "MEDIUM",
+      "status": "passed",
+      "evidence": "SYNTHETIC: fixed wildcard CORS to exact allowlist and re-tested",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "14",
+      "title": "Add security headers",
+      "severity": "MEDIUM",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 14",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "19",
+      "title": "Verify prices and payments",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 19",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "24",
+      "title": "Scan my Git history for leaked secrets",
+      "severity": "CRITICAL",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 24",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    },
+    {
+      "check_id": "27",
+      "title": "Test the protections and give me a report",
+      "severity": "VERIFY",
+      "status": "passed",
+      "evidence": "SYNTHETIC: example verification log for check 27",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    }
+  ],
+  "failed_checks": [
+    {
+      "check_id": "12",
+      "title": "Add rate limiting",
+      "severity": "HIGH",
+      "status": "failed",
+      "evidence": "SYNTHETIC: 20 rapid login requests returned 200 instead of 429",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    }
+  ],
+  "blocked_and_skipped_checks": [
+    {
+      "check_id": "21",
+      "title": "Update vulnerable dependencies",
+      "severity": "HIGH",
+      "status": "blocked",
+      "evidence": "",
+      "note": "SYNTHETIC: registry advisory DB lookup requires network/credentials",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "B1",
+      "title": "Secure your AI features",
+      "severity": "HIGH",
+      "status": "not_run",
+      "evidence": "",
+      "note": "",
+      "updated_at": "2026-12-26T06:23:04+00:00"
+    }
+  ],
+  "manual_review_items": [
+    {
+      "check_id": "04",
+      "title": "Enforce HTTPS",
+      "severity": "HIGH",
+      "status": "manual_review",
+      "evidence": "",
+      "note": "SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live host",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "25",
+      "title": "Revoke and replace compromised keys",
+      "severity": "CRITICAL",
+      "status": "manual_review",
+      "evidence": "",
+      "note": "SYNTHETIC: rotate and restrict provider key in dashboard",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "check_id": "26",
+      "title": "Run a thorough security review",
+      "severity": "REVIEW",
+      "status": "manual_review",
+      "evidence": "",
+      "note": "SYNTHETIC: independent security review not yet performed",
+      "updated_at": "2026-12-26T06:23:05+00:00"
+    }
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "check_id": "12",
+      "title": "SYNTHETIC: Login endpoint lacks per-IP rate limiting",
+      "severity": "HIGH",
+      "status": "open",
+      "evidence": "SYNTHETIC probe: 20 rapid login attempts all accepted",
+      "remediation": "SYNTHETIC: enforce per-IP and per-account limits, return HTTP 429, and log abuse"
+    },
+    {
+      "id": 2,
+      "check_id": "13",
+      "title": "SYNTHETIC: Wildcard CORS origin on /api/plants",
+      "severity": "MEDIUM",
+      "status": "fixed",
+      "evidence": "SYNTHETIC: Origin https://untrusted.example.invalid previously reflected",
+      "remediation": "SYNTHETIC: replace Access-Control-Allow-Origin: * with exact allowlist"
+    },
+    {
+      "id": 3,
+      "check_id": "25",
+      "title": "SYNTHETIC: Provider key rotation not confirmed",
+      "severity": "HIGH",
+      "status": "in_progress",
+      "evidence": "SYNTHETIC placeholder: [SYNTHETIC-KEY-NOT-REAL]",
+      "remediation": "SYNTHETIC: rotate key, apply least privilege, set billing cap, revoke prior key"
+    }
+  ],
+  "evidence_references": [
+    {
+      "id": 1,
+      "check_id": "12",
+      "label": "SYNTHETIC login rate-limit probe",
+      "content": "SYNTHETIC: 20 POST /login requests in 2s -> 20x HTTP 200; expected HTTP 429",
+      "created_at": "2026-12-26T06:23:05+00:00"
+    },
+    {
+      "id": 2,
+      "check_id": "03",
+      "label": "SYNTHETIC auth isolation test",
+      "content": "SYNTHETIC: user B cannot read user A records (HTTP 404)",
+      "created_at": "2026-12-26T06:23:05+00:00"
+    }
+  ],
+  "remediation_recommendations": [
+    {
+      "finding_id": 1,
+      "check_id": "12",
+      "severity": "HIGH",
+      "remediation": "SYNTHETIC: enforce per-IP and per-account limits, return HTTP 429, and log abuse"
+    },
+    {
+      "finding_id": 3,
+      "check_id": "25",
+      "severity": "HIGH",
+      "remediation": "SYNTHETIC: rotate key, apply least privilege, set billing cap, revoke prior key"
+    }
+  ],
+  "outstanding_actions": [
+    "04 (manual_review): SYNTHETIC: production HTTPS 301/308 redirect and HSTS to be verified on live host",
+    "25 (manual_review): SYNTHETIC: rotate and restrict provider key in dashboard",
+    "26 (manual_review): SYNTHETIC: independent security review not yet performed",
+    "21 (blocked): SYNTHETIC: registry advisory DB lookup requires network/credentials",
+    "Finding #1 (HIGH, 12): SYNTHETIC: Login endpoint lacks per-IP rate limiting",
+    "Finding #3 (HIGH, 25): SYNTHETIC: Provider key rotation not confirmed"
+  ],
+  "overall_assessment_summary": "12 of 18 selected checks passed; 1 failed; 3 require manual review; 3 findings recorded. This report is an evidence snapshot, not a certification or a claim that the application is completely secure.",
+  "limitations_and_verification_status": "Automated scanners are pragmatic heuristics and do not replace code review or penetration testing. Dashboard-only controls (provider key restrictions, HTTPS/HSTS, DNS SPF/DKIM/DMARC, MFA, billing caps, backup restore tests) require operator verification. Only checks with recorded evidence are marked passed. "
+}
