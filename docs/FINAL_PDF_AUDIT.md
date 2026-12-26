@@ -1,6 +1,6 @@
 # Final PDF Audit — Source Fidelity & Coverage
 
-**Source:** `/Users/anirudhm/Downloads/Claude.pdf` — *Pre-Launch Security Toolkit — Lock down your vibe-coded app before launch* (67 pages; PDF 1.4; 0 raster images; 99 internal GOTO links; 23,963 extracted words).
+**Source:** local copy of *Pre-Launch Security Toolkit — Lock down your vibe-coded app before launch* (67 pages; PDF 1.4; 0 raster images; 99 internal GOTO links; 23,963 extracted words; not redistributed in this repository).
 **Method:** Page-by-page PyMuPDF text extraction (`docs/PDF_CONTENT_INVENTORY.md`, 67 rows) mapped to concrete repository destinations (`docs/PDF_COVERAGE_MATRIX.md`, 67 per-page rows) with end-to-end verification of catalog counts, prompt text, and executable behavior.
 **Redistribution:** The source PDF is **not** included in this repository; redistribution authorization is not established. Technical meaning, check structure, severities, tables, and operator prompts are transformed into repository artifacts.
 
@@ -54,7 +54,7 @@ Every one of the 67 pages has an explicit row in `docs/PDF_CONTENT_INVENTORY.md`
 
 ## 4. Gaps, blocked items, and non-fabrication statement
 
-- **Blocked (environment):** Docker daemon socket unavailable (`unix:///Users/anirudhm/.docker/run/docker.sock`); `Dockerfile`, `docker-compose.yml`, and CI `docker-build` job are authored but were **not** built or run here.
+- **Blocked (environment):** local Docker daemon socket unavailable; `Dockerfile`, `docker-compose.yml`, and CI `docker-build` job are authored but were **not** built or run here.
 - **Blocked (environment):** `gh` CLI not installed/authenticated; repository was not initialized or pushed to GitHub. Publication commands are in `README.md`.
 - **Not performed (external/operator-only):** live provider dashboard key restrictions and rotation (Check 25), HTTPS 301/308 redirect and HSTS at a hosting provider (Check 04), SSL Labs / securityheaders.com grades (Checks 04/14), GitHub secret scanning & push protection and full Git history scan of this repository (Check 24; scanner logic is tested on temporary Git repos and gitleaks is wired into CI/pre-commit), billing/spending caps (B5), DNS SPF/DKIM/DMARC (B7), owner-account MFA (B4), backup restore test (B3), privacy/legal review (B6), and an external penetration test / thorough security review (Check 26).
 - **Honesty note (PDF p. 3, 58):** static scanners and automated tests raise the baseline but cannot prove absence of vulnerabilities. `SECURITY_REPORT.md` and `docs/IMPLEMENTATION_TRACEABILITY.md` distinguish verified evidence from manual actions and never claim `DEPLOYED`.

@@ -1,6 +1,6 @@
 # PDF Content Inventory
 
-**Source document:** `/Users/anirudhm/Downloads/Claude.pdf` (attached input; not redistributed in this repository)
+**Source document:** local non-redistributed input PDF (see `docs/FINAL_PDF_AUDIT.md`)
 **Document title (cover):** *Pre-Launch Security Toolkit — Lock down your vibe-coded app before launch.*
 **Pages:** 67 (PDF 1.4, no embedded raster images; 99 internal navigation links; 23,963 extracted words)
 **Inventory method:** Page-by-page text extraction with PyMuPDF plus visual/layout inspection of vector drawings and link targets. No OCR required (0 images on all 67 pages).

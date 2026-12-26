@@ -161,7 +161,7 @@ PYTHONPATH=src python -m prelaunch_security report --out SECURITY_REPORT.md
 ## Not claimed / blocked
 
 - `DEPLOYED`: no status uses this; no live deployment was performed.
-- Docker image build/run: `BLOCKED` — Docker daemon socket unavailable in this environment (`failed to connect to the docker API at unix:///Users/anirudhm/.docker/run/docker.sock`). GitHub Actions `docker-build` job is defined but not executed here.
+- Docker image build/run: `BLOCKED` — local Docker daemon socket unavailable. GitHub Actions `docker-build` job is defined but not executed here.
 - GitHub Actions CI workflow: file present, not executed here (no GitHub push).
 - Git history secret scan of this repository: `DOCUMENTED` — no Git repository initialized yet; `gitleaks` is wired into CI and `.pre-commit-config.yaml`; scanner logic is tested on a temporary Git repo.
 - Live provider rotations, HTTPS redirect/HSTS at a hosting provider, billing caps, DNS SPF/DKIM/DMARC, owner-account MFA, backup restore test, external penetration test: `DOCUMENTED` only (operator-only or external).
