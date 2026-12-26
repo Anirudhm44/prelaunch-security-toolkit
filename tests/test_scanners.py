@@ -10,10 +10,16 @@ from prelaunch_security.scanners import exposed as exposed_scan
 from prelaunch_security.scanners import http_probe
 from prelaunch_security.scanners import secrets as secrets_scan
 
+# Clearly synthetic, provider-neutral detector fixtures (never real credentials).
+SYNTHETIC_SECRET = "SYNTHETIC_TEST_VALUE_0123456789abcdef"
+SYNTHETIC_HISTORY_SECRET = "SYNTHETIC_HISTORY_VALUE_0123456789abcdef"
+SYNTHETIC_ALLOWLISTED_SECRET = "SYNTHETIC_FIXTURE_VALUE_0123456789abcdef"
+SYNTHETIC_VISIBLE_SECRET = "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef"
+
 
 def test_secret_scanner_detects_keys_and_public_prefixes(tmp_path):
     (tmp_path / "app.py").write_text(
-        'STRIPE = "SYNTHETIC_TEST_VALUE_0123456789abcdef"\n'
+        f'SECRET = "{SYNTHETIC_SECRET}"\n'
         'NEXT_PUBLIC_OPENAI_SECRET = "project-secret-token-123456"\n'
         'JWT = os.environ.get("JWT_SECRET", "fallback-jwt-value-123")\n',
         encoding="utf-8",
@@ -24,7 +30,7 @@ def test_secret_scanner_detects_keys_and_public_prefixes(tmp_path):
     ev = " | ".join(f["evidence"] for f in findings)
     assert "suspected" in ev
     assert "SYNT…[REDACTED]" in ev and "[REDACTED]" in ev
-    assert "SYNTHETIC_TEST_VALUE_0123456789abcdef" not in ev
+    assert SYNTHETIC_SECRET not in ev
     assert "public prefix" in ev
     assert "insecure fallback" in ev
     assert any(f["check_id"] == "11" and f["status"] == "PASSED" and "placeholders only" in f["evidence"] for f in findings)
@@ -42,7 +48,7 @@ def test_git_history_secret_scan(tmp_path):
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, capture_output=True)
     subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True, capture_output=True)
     subprocess.run(["git", "config", "user.name", "Test"], cwd=tmp_path, check=True, capture_output=True)
-    (tmp_path / "config.py").write_text('API_KEY = "SYNTHETIC_HISTORY_VALUE_0123456789abcdef"\n', encoding="utf-8")
+    (tmp_path / "config.py").write_text(f'API_KEY = "{SYNTHETIC_HISTORY_SECRET}"\n', encoding="utf-8")
     subprocess.run(["git", "add", "config.py"], cwd=tmp_path, check=True, capture_output=True)
     subprocess.run(["git", "commit", "-q", "-m", "add config"], cwd=tmp_path, check=True, capture_output=True)
     (tmp_path / "config.py").write_text("API_KEY = os.environ['API_KEY']\n", encoding="utf-8")
@@ -50,19 +56,19 @@ def test_git_history_secret_scan(tmp_path):
     findings = secrets_scan.scan_git_history(tmp_path)
     assert findings and findings[0]["status"] == "FAIL"
     assert "[REDACTED]" in findings[0]["evidence"]
-    assert "SYNTHETIC_HISTORY_VALUE_0123456789abcdef" not in findings[0]["evidence"]
+    assert SYNTHETIC_HISTORY_SECRET not in findings[0]["evidence"]
 
 
 def test_history_fixture_allowlist_keeps_real_leaks_visible():
     diff = (
         "diff --git a/tests/test_scanners.py b/tests/test_scanners.py\n"
-        '+API_KEY = "SYNTHETIC_HISTORY_VALUE_0123456789abcdef"\n'
+        f'+API_KEY = "{SYNTHETIC_ALLOWLISTED_SECRET}"\n'
         "diff --git a/config.py b/config.py\n"
-        '+STRIPE = "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef"\n'
+        f'+STRIPE_SECRET = "{SYNTHETIC_VISIBLE_SECRET}"\n'
     )
     scanned = secrets_scan._history_scan_text(diff)
-    assert "SYNTHETIC_HISTORY_VALUE_0123456789abcdef" not in scanned
-    assert "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef" in scanned
+    assert SYNTHETIC_ALLOWLISTED_SECRET not in scanned
+    assert SYNTHETIC_VISIBLE_SECRET in scanned
 
 
 def test_history_catalog_allowlist_keeps_real_leaks_visible():
@@ -72,11 +78,11 @@ def test_history_catalog_allowlist_keeps_real_leaks_visible():
         "diff --git a/scripts/build_catalog.py b/scripts/build_catalog.py\n"
         '+PROMPT = "search for -----BEGIN PRIVATE KEY----- in git history"\n'
         "diff --git a/config.py b/config.py\n"
-        '+STRIPE = "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef"\n'
+        f'+STRIPE_SECRET = "{SYNTHETIC_VISIBLE_SECRET}"\n'
     )
     scanned = secrets_scan._history_scan_text(diff)
     assert "BEGIN PRIVATE KEY" not in scanned
-    assert "SYNTHETIC_VISIBLE_VALUE_0123456789abcdef" in scanned
+    assert SYNTHETIC_VISIBLE_SECRET in scanned
 
 
 def test_code_scanner_detects_sinks_and_sql(tmp_path):
@@ -119,8 +125,8 @@ def test_http_probe_refuses_external_host():
 
 
 def test_mask_never_returns_full_secret():
-    assert secrets_scan.mask("SYNTHETIC_TEST_VALUE_0123456789abcdef") == "SYNT…[REDACTED]"
-    assert "SYNTHETIC_TEST_VALUE_0123456789abcdef" not in secrets_scan.mask("SYNTHETIC_TEST_VALUE_0123456789abcdef")
+    assert secrets_scan.mask(SYNTHETIC_SECRET) == "SYNT…[REDACTED]"
+    assert SYNTHETIC_SECRET not in secrets_scan.mask(SYNTHETIC_SECRET)
 
 
 def test_git_history_scan_handles_non_utf8_diff_bytes(tmp_path):

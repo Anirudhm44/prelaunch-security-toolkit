@@ -94,13 +94,14 @@ def test_sqlite_state_persists_across_instances(tmp_path):
     mgr.create("Restart check", "App", scope="http://127.0.0.1:8765", authorized=True)
     mgr.select(1, ["01"])
     mgr.set_check(1, "01", "passed", evidence="SYNTHETIC verification")
-    mgr.add_evidence(1, "probe output", "api_key=SYNTHETIC_HARDENING_VALUE_0123456789abcdef", "01")
+    fake_secret = "SYNTHETIC_HARDENING_VALUE_0123456789abcdef"
+    mgr.add_evidence(1, "probe output", f"api_key={fake_secret}", "01")
     mgr.add_finding(1, "01", "Synthetic finding", "LOW")
 
     reopened = AssessmentManager(StateStore(db))
     assert reopened.get(1)["name"] == "Restart check"
     assert reopened.get_check(1, "01")["status"] == "passed"
     ev = reopened.evidence(1)[0]
-    assert "SYNTHETIC_HARDENING_VALUE_0123456789abcdef" not in ev["content"]
+    assert fake_secret not in ev["content"]
     assert "[REDACTED]" in ev["content"]
     assert len(reopened.findings(1)) == 1

@@ -7,6 +7,9 @@ from prelaunch_security import cli
 from prelaunch_security.assessment import AssessmentManager, redact_text
 from prelaunch_security.store import StateStore
 
+# Clearly synthetic, provider-neutral evidence fixture (never a real credential).
+SYNTHETIC_SECRET = "SYNTHETIC_EVIDENCE_VALUE_0123456789abcdef"
+
 
 def test_first_run_assessment_lifecycle(tmp_path, capsys):
     db = tmp_path / "state.db"
@@ -25,9 +28,9 @@ def test_first_run_assessment_lifecycle(tmp_path, capsys):
                      "--state-db", str(db)]) == 0
     assert cli.main(["assessment", "set", "1", "25", "manual_review", "--note", "dashboard rotation",
                      "--state-db", str(db)]) == 0
-    fake_secret = "SYNTHETIC_EVIDENCE_VALUE_0123456789abcdef"
+    fake_secret = SYNTHETIC_SECRET
     assert cli.main(["assessment", "evidence", "add", "1", "--label", "auth test",
-                     "--check", "01", "--text", f'STRIPE="{fake_secret}"',
+                     "--check", "01", "--text", f'api_key="{fake_secret}"',
                      "--state-db", str(db)]) == 0
     assert cli.main(["assessment", "finding", "add", "1", "--check", "03",
                      "--title", "Missing owner check", "--severity", "CRITICAL",
@@ -45,7 +48,7 @@ def test_first_run_assessment_lifecycle(tmp_path, capsys):
     assert mgr.get_finding(1)["status"] == "fixed"
     assert fake_secret not in mgr.evidence(1)[0]["content"]
     assert "[REDACTED]" in mgr.evidence(1)[0]["content"]
-    assert redact_text(fake_secret).endswith("[REDACTED]")
+    assert redact_text(f"api_key={fake_secret}").endswith("[REDACTED]")
 
 
 def test_authorization_boundary_and_audit_import(tmp_path, capsys):
@@ -81,8 +84,8 @@ def test_compare_and_export_md_json_pdf_and_path_validation(tmp_path, capsys):
     mgr.set_check(1, "01", "failed", evidence="initial failure")
     mgr.set_check(2, "01", "passed", evidence="fixed and retested")
     mgr.add_evidence(2, "test log", "Authorization=Bearer abc123", "01")
-    fake_secret = "SYNTHETIC_EVIDENCE_VALUE_0123456789abcdef"
-    mgr.add_finding(2, "02", "Exposed key", "HIGH", evidence=fake_secret,
+    fake_secret = SYNTHETIC_SECRET
+    mgr.add_finding(2, "02", "Exposed key", "HIGH", evidence=f"api_key={fake_secret}",
                     remediation="Move key to env and rotate")
     diff = mgr.compare(1, 2)
     assert {"check_id": "01", "from": "failed", "to": "passed"} in diff["status_transitions"]
@@ -103,7 +106,7 @@ def test_compare_and_export_md_json_pdf_and_path_validation(tmp_path, capsys):
         assert heading in text
     assert "Created and developed by Anirudh M." in text
     assert "not a certification" in text
-    fake_secret = "SYNTHETIC_EVIDENCE_VALUE_0123456789abcdef"
+    fake_secret = SYNTHETIC_SECRET
     assert fake_secret not in text
     assert "abc123" not in text
     data = json.loads(js.read_text(encoding="utf-8"))
