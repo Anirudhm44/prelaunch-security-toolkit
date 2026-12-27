@@ -38,10 +38,10 @@ Evidence-backed final report produced by the AI Application Security Assessment 
 | 21 | Update vulnerable dependencies | Passed | Lockfile present: requirements.lock; CI workflow and Dependabot configuration present; registry advisory DB lookup not executed (static audit MANUAL: needs network/credentials) |
 | 22 | Remove unused packages | Passed | No obviously unused Python dependencies detected |
 | 23 | Check for exposed files | Passed | No sensitive files detected in public/build folders; .dockerignore excludes .env, .git and database files; scripts/check-exposed.sh covers all 29 PDF paths; All 29 sensitive paths returned non-200 |
-| 24 | Scan my Git history for leaked secrets | Passed | `gitleaks git --no-banner -v`: 2 commits scanned, no leaks found; `prelaunch_security audit --path .`: Check 24 PASSED; gitleaks wired into pre-commit and CI. Post-publication: enable GitHub secret scanning + push protection |
+| 24 | Scan my Git history for leaked secrets | Passed | `gitleaks git --no-banner -v` (2026-12-27): 15 commits scanned, ~1.11 MB, no leaks found; `prelaunch_security audit --path .`: Check 24 PASSED; gitleaks wired into pre-commit and CI. Post-publication: enable GitHub secret scanning + push protection |
 | 25 | Revoke and replace compromised keys | Needs my action | Operator-only provider dashboard key rotation and usage-log review |
 | 26 | Run a thorough security review | Needs my action | External/thorough security review not performed; internal PDF-to-repo audit in docs/FINAL_PDF_AUDIT.md |
-| 27 | Test the protections and give me a report | Passed | pytest -q: 41 passed, 0 failed; audit live: 29 PASSED, 1 MANUAL |
+| 27 | Test the protections and give me a report | Passed | pytest -q (2026-12-27, PYTHONPATH=src): 57 passed, 0 failed; static audit --path .: 16 PASSED, 1 MANUAL (Check 21 registry advisory DB lookup requires network/credentials) |
 
 ## Findings and fixes
 
@@ -105,3 +105,16 @@ Commit the test suite and run it in CI on every push (Check 27).
 - [x] Evidence for every 'Passed': a test name or a command.
 - [x] Specific next steps for open items.
 - [x] A clear list of what you must do manually.
+
+## Verification addendum (2026-12-27, local)
+
+Commands run one at a time in a project virtual environment with `requirements.lock` installed (`PYTHONPATH=src` for source execution):
+
+- `python -m compileall -q src tests scripts` — exit 0 (clean)
+- `python -m pytest -q` — 57 passed, 0 failed
+- `bash scripts/verify.sh` — VERIFY OK (compile, pytest, static audit, gitleaks)
+- `python -m prelaunch_security audit --path .` — Audit run #14: 16 PASSED, 1 MANUAL (Check 21 HIGH: Static dependency inventory: 2 direct declaration(s); registry audit requires network/credentials)
+- `gitleaks git --no-banner -v` — 15 commits scanned, ~1.11 MB, no leaks found
+- `git diff --check` — clean after documentation edits
+
+Not verified in this pass: live Docker container runtime execution (Docker daemon socket unavailable locally). GitHub Actions status was verified separately via `gh run view` for the published commit, not by this local command set.

@@ -40,14 +40,14 @@ Applications generated or accelerated by AI assistants reach launch quickly, oft
 
 This toolkit separates **human/AI judgment** from **mechanically verifiable evidence**:
 
-- The catalogue and 36 prompts guide what to examine and how to fix it, including Priority Eight and 10 red flags for the first hour.
+- The catalogue and 36 prompts guide what to examine and how to fix it, including Priority Eight and the 10 red flags (11 check mappings) for the first hour.
 - Deterministic scanners inspect source, dependencies, Git history, configuration, and authorized local/staging HTTP endpoints, and record findings in SQLite.
 - The assessment lifecycle lets you declare scope and authorization, select checks, import scanner results, record manual checks with evidence, track findings and remediation, compare assessments, and export reproducible reports.
 - A check is never marked `passed` without evidence or a verification note; dashboard-only and external controls remain explicitly `manual_review` or `blocked`.
 
 ## Key features
 
-- **27 primary checks** (`01`–`27`) across six areas, plus **7 bonus checks** (`B1`–`B7`), 11 red-flag mappings, 20 glossary terms, a 12-row feature→checks matrix, a 6-part maintenance cadence, and 29 exposed paths in `data/checks.json` (also bundled in `src/prelaunch_security/data/checks.json`).
+- **27 primary checks** (`01`–`27`) across six areas, plus **7 bonus checks** (`B1`–`B7`), 10 red flags (11 check mappings), 20 glossary terms, a 12-row feature→checks matrix, a 6-part maintenance cadence, and 29 exposed paths in `data/checks.json` (also bundled in `src/prelaunch_security/data/checks.json`).
 - **36 prompts** (`00`, `01`–`27`, `B1`–`B7`, `INCIDENT`) with a shared Project Context block, printable individually or exported in bulk.
 - **Static scanners:** secret patterns and public-prefix misuse, insecure environment fallbacks, `.gitignore`/`.env.example`, Git-history secret scanning, dangerous HTML/eval/SQL/debug/SSRF sinks, dependency/lockfile/CI hygiene, exposed files, and `.dockerignore`.
 - **Live HTTP probes (authorized targets only):** localhost or `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging), checking headers, CORS, CSRF Origin behavior, exposed paths, error leakage, and rate limiting.
@@ -170,19 +170,26 @@ python -m prelaunch_security prompts --out SECURITY_PROMPTS.md
    ```
    Without `--authorized`, the assessment is a draft and `assessment import-audit` is refused.
 3. **Select checks:** `assessment select-priority 1` or `assessment select 1 --checks 01,02,03,09,24`.
-4. **Run automated checks and import results:**
+4. **Run automated checks and import results (static + your own running app):** run static scanners against your app's source path, then run live HTTP probes against your own running local app at `http://127.0.0.1:<port>` (within the allowlist and authorization rules):
    ```bash
+   # static scan (no HTTP probes)
    python -m prelaunch_security audit --path /path/to/your/app --no-history
+
+   # live probes against your own running app (localhost / allowlisted own staging only)
+   python -m prelaunch_security audit --path /path/to/your/app --url http://127.0.0.1:3000
+   python -m prelaunch_security check-exposed http://127.0.0.1:3000
    python -m prelaunch_security assessment import-audit 1
    ```
-   To include live probes against your own local app:
+   `audit --url` and `check-exposed` are restricted to `localhost`, `127.0.0.1`, `::1`, or hosts explicitly listed in `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging). They only work for targets you own/have written permission to test and that are covered by the assessment's declared scope and `--authorized` confirmation.
+
+   **Optional demonstration (included Plantly reference app, not your application):** to exercise probes against the bundled Plantly target:
    ```bash
    cp .env.example .env
    # set PLANTLY_SECRET_KEY and PLANTLY_WEBHOOK_SECRET to random 32+ byte values
    export $(grep -v '^#' .env | xargs)
    python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765
    # second terminal:
-   python -m prelaunch_security audit --path /path/to/your/app --url http://127.0.0.1:8765
+   python -m prelaunch_security audit --path . --url http://127.0.0.1:8765
    python -m prelaunch_security check-exposed http://127.0.0.1:8765
    ```
    `--vulnerable` teaching mode is restricted to `127.0.0.1` (`--host 127.0.0.1`) and refuses non-localhost binds.
@@ -215,7 +222,7 @@ All commands below match `python -m prelaunch_security <command> --help`. Exit c
 |---|---|---|
 | `about` | `python -m prelaunch_security about` | Prints product name, version, author and official GitHub/LinkedIn links |
 | `list` | `python -m prelaunch_security list --severity CRITICAL --area "DATA & INPUTS"` | Lists primary checks with optional filters |
-| `priority` | `python -m prelaunch_security priority` | Prints Priority Eight (`02 11 24 25 03 01 09 19`) and 10 red flags |
+| `priority` | `python -m prelaunch_security priority` | Prints Priority Eight (`02 11 24 25 03 01 09 19`) and the 10 red flags (11 check mappings) |
 | `show` | `python -m prelaunch_security show 19` | Prints the full check card (meaning, failures, self-check, done-when, watch-outs) |
 | `prompt` | `python -m prelaunch_security prompt 02` / `prompt 02 --no-context` | Prints one of the 36 prompts, with or without Project Context |
 | `prompts` | `python -m prelaunch_security prompts --out SECURITY_PROMPTS.md` | Exports all 36 prompts |
@@ -384,7 +391,9 @@ PYTHON=/path/to/python-with-pytest bash scripts/verify.sh
 python -m prelaunch_security audit --path .
 ```
 
-`scripts/verify.sh` runs compile, pytest, static audit, and `gitleaks git` (when installed) and fails on secret findings. `audit --path .` includes the toolkit's Git-history secret scan. CI (`.github/workflows/ci.yml`) defines compile, pytest, static audit, Gitleaks, exposed-path checks against local Plantly, and a Docker build job; CI and Docker execution remain unverified locally.
+`scripts/verify.sh` runs compile, pytest, static audit, and `gitleaks git` (when installed) and fails on secret findings. `audit --path .` includes the toolkit's Git-history secret scan.
+
+**CI and Docker (as defined and observed):** `.github/workflows/ci.yml` `verify` job runs compileall, pytest, static audit (`--json`), a pinned Gitleaks full-history scan (`gitleaks git --no-banner --redact --exit-code 1`), exposed-path checks against a local Plantly instance, and uploads the audit artifact. The `docker-build` job runs `docker build -t prelaunch-security-toolkit:ci .` only (image build) — **it is not a container runtime test**. I verified the latest completed run for commit `24e19ff` (run 51916194975): both `verify` and `docker-build` passed on 2026-12-26. Local Docker runtime remains unverified in this environment (Docker daemon socket unavailable; `docker compose config --quiet` passed).
 
 ## Docker and CI
 
@@ -395,7 +404,7 @@ docker compose run --rm toolkit
 docker compose up --build plantly
 ```
 
-> **Docker verification status: UNVERIFIED.** `docker compose config --quiet` passed, but the Docker daemon socket was unavailable, so image build and container execution were not performed.
+> **Docker verification status:** CI `docker-build` job performs `docker build` only (no container runtime test). Locally, `docker compose config --quiet` passed, but the Docker daemon socket was unavailable, so image build and container execution were **UNVERIFIED**.
 
 ## Roadmap
 
@@ -423,7 +432,7 @@ Released under the MIT License — see `LICENSE`.
 
 ## Author & Connect
 
-**Author:** [Anirudh M.](https://github.com/Anirudhm44) — independent software engineer and creator of the AI Application Security Assessment Toolkit.
+**Author:** [Anirudh M.](https://github.com/Anirudhm44) — Electrical and Electronics Engineering student and creator of the AI Application Security Assessment Toolkit.
 
 - **GitHub:** [https://github.com/Anirudhm44](https://github.com/Anirudhm44)
 - **LinkedIn:** [https://www.linkedin.com/in/anirudhm4](https://www.linkedin.com/in/anirudhm4)
