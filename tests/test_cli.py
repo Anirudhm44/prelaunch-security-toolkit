@@ -58,3 +58,34 @@ def test_mark_audit_and_report_persist_to_sqlite(tmp_path, capsys):
     assert "01" in text and "27" in text
     assert "Manual actions only you can do" in text
     assert "Everything looks secure!" not in text
+
+
+def test_audit_rejects_missing_path_without_recording_run(tmp_path, capsys):
+    db = tmp_path / "state.db"
+    missing = tmp_path / "does-not-exist"
+    assert cli.main(["audit", "--path", str(missing), "--no-history", "--state-db", str(db)]) == 2
+    captured = capsys.readouterr()
+    assert "--path" in captured.err
+    assert "does not exist" in captured.err
+    assert StateStore(db).latest_run() is None
+
+
+def test_audit_rejects_file_path_without_recording_run(tmp_path, capsys):
+    db = tmp_path / "state.db"
+    file_path = tmp_path / "not-a-directory.txt"
+    file_path.write_text("plain file", encoding="utf-8")
+    assert cli.main(["audit", "--path", str(file_path), "--no-history", "--state-db", str(db)]) == 2
+    captured = capsys.readouterr()
+    assert "--path" in captured.err
+    assert "not a directory" in captured.err
+    assert StateStore(db).latest_run() is None
+
+
+def test_check_exposed_reports_disallowed_host_refusal(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("PRELAUNCH_ALLOWED_PROBE_HOSTS", raising=False)
+    db = tmp_path / "state.db"
+    monkeypatch.setenv("PRELAUNCH_STATE_DB", str(db))
+    assert cli.main(["check-exposed", "http://example.invalid"]) == 2
+    captured = capsys.readouterr()
+    assert "Refusing to probe example.invalid" in captured.out + captured.err
+    assert "No sensitive paths returned 200" not in captured.out + captured.err

@@ -401,6 +401,10 @@ def _main(argv: list[str] | None = None) -> int:
 
     if args.command == "audit":
         target = Path(args.path)
+        if not target.exists():
+            raise ValueError(f"--path does not exist: {target}")
+        if not target.is_dir():
+            raise ValueError(f"--path is not a directory: {target}")
         findings = _audit(target, args.url, scan_history=not args.no_history,
                           probe_rate_limit=not args.no_rate_limit_probe)
         st = store or StateStore()
@@ -437,7 +441,14 @@ def _main(argv: list[str] | None = None) -> int:
     if args.command == "check-exposed":
         domain = args.domain if args.domain.startswith("http") else "https://" + args.domain
         findings = http_probe.run(domain.rstrip("/"), probe_login_rate_limit=False)
+        refusals = [f for f in findings if f["status"] == "MANUAL" and "Refusing to probe" in f["evidence"]]
         bad = [f for f in findings if f["status"] == "FAIL"]
+        for f in refusals:
+            print("REFUSED:", f["evidence"])
+            if f.get("manual_action"):
+                print(" ", f["manual_action"])
+        if refusals:
+            return 2
         for f in bad:
             print("EXPOSED:", f["evidence"])
         if not bad:
