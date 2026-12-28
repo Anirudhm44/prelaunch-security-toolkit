@@ -19,6 +19,7 @@ An independent, CLI-first security engineering product for assessing AI-built an
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Assessment workflow](#assessment-workflow)
+  - [Optional demonstration](#optional-demonstration)
 - [CLI command reference](#cli-command-reference)
 - [The 27 primary checks, 7 bonus checks and 36 prompts](#the-27-primary-checks-7-bonus-checks-and-36-prompts)
 - [Reports: Markdown, JSON and PDF](#reports-markdown-json-and-pdf)
@@ -40,20 +41,22 @@ Applications generated or accelerated by AI assistants reach launch quickly, oft
 
 This toolkit separates **human/AI judgment** from **mechanically verifiable evidence**:
 
-- The catalogue and 36 prompts guide what to examine and how to fix it, including Priority Eight and the 10 red flags (11 check mappings) for the first hour.
+- The catalogue and 36 prompts guide what to examine and how to fix it, including Priority Eight and the 10 red flags (14 check mappings to 10 distinct checks) for the first hour.
 - Deterministic scanners inspect source, dependencies, Git history, configuration, and authorized local/staging HTTP endpoints, and record findings in SQLite.
 - The assessment lifecycle lets you declare scope and authorization, select checks, import scanner results, record manual checks with evidence, track findings and remediation, compare assessments, and export reproducible reports.
 - A check is never marked `passed` without evidence or a verification note; dashboard-only and external controls remain explicitly `manual_review` or `blocked`.
 
 ## Key features
 
-- **27 primary checks** (`01`–`27`) across six areas, plus **7 bonus checks** (`B1`–`B7`), 10 red flags (11 check mappings), 20 glossary terms, a 12-row feature→checks matrix, a 6-part maintenance cadence, and 29 exposed paths in `data/checks.json` (also bundled in `src/prelaunch_security/data/checks.json`).
+- **27 primary checks** (`01`–`27`) across six areas, plus **7 bonus checks** (`B1`–`B7`), 10 red flags (14 check mappings to 10 distinct checks), 20 glossary terms, a 12-row feature→checks matrix, a 6-part maintenance cadence, and 29 exposed paths in `data/checks.json` (also bundled in `src/prelaunch_security/data/checks.json`).
 - **36 prompts** (`00`, `01`–`27`, `B1`–`B7`, `INCIDENT`) with a shared Project Context block, printable individually or exported in bulk.
 - **Static scanners:** secret patterns and public-prefix misuse, insecure environment fallbacks, `.gitignore`/`.env.example`, Git-history secret scanning, dangerous HTML/eval/SQL/debug/SSRF sinks, dependency/lockfile/CI hygiene, exposed files, and `.dockerignore`.
-- **Live HTTP probes (authorized targets only):** localhost or `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging), checking headers, CORS, CSRF Origin behavior, exposed paths, error leakage, and rate limiting.
+- **Live HTTP probes (authorized targets only):** localhost or `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging), checking headers, exposed paths and error leakage directly, plus CORS, CSRF Origin behavior and login rate limiting on routes you configure (`--cors-path`, `--csrf-path`, `--login-path`).
 - **Assessment lifecycle:** scoped assessments with explicit `--authorized` confirmation, six check statuses, redacted evidence items, findings with severity and remediation status, assessment comparison, explicit deletion with `--confirm`.
 - **Reports in Markdown, JSON, and PDF** (stdlib-only PDF 1.4 writer) with 15 required sections, evidence references, outstanding actions, and explicit limitations.
 - **Hardened Plantly reference app** (Python stdlib `http.server` + SQLite), including a localhost-only `--vulnerable` teaching mode for Check 27 attack tests.
+
+Red-flag count vs. mapping count: `red_flags` in `data/checks.json` and `src/prelaunch_security/data/checks.json` are byte-for-byte equal lists of **10** entries (`red_flags` rows). Each row's `checks` field is a comma-separated string: 6 rows list one check and 4 rows list two (`02, 25`, `24, 25`, `23, 25`, `12, B5`), giving `6×1 + 4×2 = 14` check mappings (row→check pairs). Those 14 mappings reference **10 distinct check IDs** (`02, 03, 09, 12, 19, 20, 23, 24, 25, B5`), because `25` is mapped from 3 flags and `03` and `19` from 2 flags each. Earlier wording saying "11 check mappings" matched none of these counts; the underlying mappings are unchanged.
 
 ## Architecture
 
@@ -176,26 +179,13 @@ python -m prelaunch_security prompts --out SECURITY_PROMPTS.md
    python -m prelaunch_security audit --path /path/to/your/app --no-history
 
    # live probes against your own running app (localhost / allowlisted own staging only)
-   python -m prelaunch_security audit --path /path/to/your/app --url http://127.0.0.1:3000
-   python -m prelaunch_security check-exposed http://127.0.0.1:3000
+   python -m prelaunch_security audit --path /path/to/your/app --url http://127.0.0.1:<port>
+   python -m prelaunch_security check-exposed http://127.0.0.1:<port>
    python -m prelaunch_security assessment import-audit 1
    ```
    `audit --url` and `check-exposed` are restricted to `localhost`, `127.0.0.1`, `::1`, or hosts explicitly listed in `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging). Every request and every redirect hop is validated against this allowlist before it is sent; redirects to disallowed hosts are refused without being requested. They only work for targets you own/have written permission to test and that are covered by the assessment's declared scope and `--authorized` confirmation.
 
    Live CORS, CSRF and login rate-limit probes never assume framework routes: pass `--cors-path`, `--csrf-path` and `--login-path` (or `PRELAUNCH_PROBE_CORS_PATH`, `PRELAUNCH_PROBE_CSRF_PATH`, `PRELAUNCH_PROBE_LOGIN_PATH`). When a route is not configured or returns `404`, the probe reports `MANUAL` (`NOT RUN`) rather than `PASSED` or `FAIL`.
-
-   **Optional demonstration (included Plantly reference app, not your application):** to exercise probes against the bundled Plantly target:
-   ```bash
-   cp .env.example .env
-   # set PLANTLY_SECRET_KEY and PLANTLY_WEBHOOK_SECRET to random 32+ byte values
-   export $(grep -v '^#' .env | xargs)
-   python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765
-   # second terminal (Plantly demo routes configured explicitly):
-   python -m prelaunch_security audit --path . --url http://127.0.0.1:8765 \
-     --cors-path /api/products --csrf-path /api/plants --login-path /api/auth/login
-   python -m prelaunch_security check-exposed http://127.0.0.1:8765
-   ```
-   `--vulnerable` teaching mode is restricted to `127.0.0.1` (`--host 127.0.0.1`) and refuses non-localhost binds.
 5. **Record manual results, evidence and findings:**
    ```bash
    python -m prelaunch_security assessment set 1 25 manual_review --note "Rotate provider key in dashboard"
@@ -215,6 +205,23 @@ python -m prelaunch_security prompts --out SECURITY_PROMPTS.md
 
 **Status semantics:** check statuses are `not_run`, `passed`, `failed`, `blocked`, `skipped`, `manual_review`; finding statuses are `open`, `in_progress`, `fixed`, `accepted_risk`; legacy checklist marks use `pending`, `in_progress`, `done`, `na`, `manual`.
 
+### Optional demonstration
+
+To exercise live probes against the bundled **Plantly** reference app (included with this toolkit, not your application), start it locally on `127.0.0.1` and pass its routes explicitly:
+
+```bash
+cp .env.example .env
+# set PLANTLY_SECRET_KEY and PLANTLY_WEBHOOK_SECRET to random 32+ byte values
+export $(grep -v '^#' .env | xargs)
+python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765
+# second terminal (Plantly demo routes configured explicitly):
+python -m prelaunch_security audit --path . --url http://127.0.0.1:8765 \
+  --cors-path /api/products --csrf-path /api/plants --login-path /api/auth/login
+python -m prelaunch_security check-exposed http://127.0.0.1:8765
+```
+
+`--vulnerable` teaching mode is restricted to `127.0.0.1` (`--host 127.0.0.1`) and refuses non-localhost binds.
+
 ## CLI command reference
 
 All commands below match `python -m prelaunch_security <command> --help`. Exit codes: `0` on normal completion (including recorded scanner findings), `1` when `check-exposed` finds exposed paths, `2` for invalid input or refused authorization.
@@ -225,7 +232,7 @@ All commands below match `python -m prelaunch_security <command> --help`. Exit c
 |---|---|---|
 | `about` | `python -m prelaunch_security about` | Prints product name, version, author and official GitHub/LinkedIn links |
 | `list` | `python -m prelaunch_security list --severity CRITICAL --area "DATA & INPUTS"` | Lists primary checks with optional filters |
-| `priority` | `python -m prelaunch_security priority` | Prints Priority Eight (`02 11 24 25 03 01 09 19`) and the 10 red flags (11 check mappings) |
+| `priority` | `python -m prelaunch_security priority` | Prints Priority Eight (`02 11 24 25 03 01 09 19`) and the 10 red flags (14 check mappings to 10 distinct checks) |
 | `show` | `python -m prelaunch_security show 19` | Prints the full check card (meaning, failures, self-check, done-when, watch-outs) |
 | `prompt` | `python -m prelaunch_security prompt 02` / `prompt 02 --no-context` | Prints one of the 36 prompts, with or without Project Context |
 | `prompts` | `python -m prelaunch_security prompts --out SECURITY_PROMPTS.md` | Exports all 36 prompts |
@@ -395,7 +402,7 @@ Generate secrets with `python3 -c "import secrets; print(secrets.token_hex(32))"
 - **Manual operator controls remain outside automation:** provider key rotation/least privilege/billing caps/usage logs (Check 25), independent security review (Check 26), registry advisory database lookup (Check 21), production HTTPS 301/308 + HSTS, DNS SPF/DKIM/DMARC, owner MFA, and backup restore verification.
 - **Evidence hygiene:** notes, evidence, and findings are redacted before storage and export, but operators remain responsible for not submitting real credentials to prompts, logs, or public issues.
 - **Data retention and deletion:** SQLite state persists locally; use `assessment delete <id> --confirm` to remove an assessment and its linked checks, findings, and evidence. Back up or destroy the database according to your own retention policy.
-- **Unverified in this environment:** Docker image build/container run and GitHub Actions execution (Docker daemon unavailable); only `docker compose config --quiet` was validated. No external security certification or endorsement is claimed.
+- **Environment-specific verification status:** GitHub Actions execution is verified via `gh run view` (see Testing and verification). Locally on 2026-12-28, `docker compose config --quiet` passed, but `docker build` failed to reach the Docker daemon socket, so local Docker image build and container runtime execution remain **UNVERIFIED**. Dashboard-only and manual operator controls listed above remain manual (not automatically verified). No external security certification or endorsement is claimed.
 
 ## Testing and verification
 
@@ -408,7 +415,23 @@ python -m prelaunch_security audit --path .
 
 `scripts/verify.sh` runs compile, pytest, static audit, and `gitleaks git` (when installed) and fails on secret findings. `audit --path .` includes the toolkit's Git-history secret scan.
 
-**CI and Docker (as defined and observed):** `.github/workflows/ci.yml` `verify` job runs compileall, pytest, static audit (`--json`), a pinned Gitleaks full-history scan (`gitleaks git --no-banner --redact --exit-code 1`), exposed-path checks against a local Plantly instance, and uploads the audit artifact. The `docker-build` job runs `docker build -t prelaunch-security-toolkit:ci .` only (image build) — **it is not a container runtime test**. I verified the latest completed run for commit `24e19ff` (run 51916194975): both `verify` and `docker-build` passed on 2026-12-26. Local Docker runtime remains unverified in this environment (Docker daemon socket unavailable; `docker compose config --quiet` passed).
+**CI and Docker (exact workflow behavior, `.github/workflows/ci.yml`):**
+
+- `verify` job (`ubuntu-latest`, Python `3.12`):
+  - Checkout with `fetch-depth: 0` (full Git history); `pip install -r requirements.lock`; `pip install --no-deps -e .`.
+  - `python -m compileall -q src tests scripts` and `python -m pytest -q`.
+  - Static-only toolkit audit: `python -m prelaunch_security audit --path . --json > audit-results.json` (no `--url`, so this step runs no live HTTP probes).
+  - Pinned Gitleaks `8.24.3` full-history scan: `./gitleaks git --no-banner --redact --exit-code 1`.
+  - Local Plantly (`serve-plantly --port 8765`) + exposed-path check: `bash scripts/check-exposed.sh http://127.0.0.1:8765`.
+  - Uploads `audit-results.json` as artifact `security-audit-results`.
+- `docker-build` job (`ubuntu-latest`): checkout and `docker build -t prelaunch-security-toolkit:ci .` **only**. This builds the image — **it does not start a container or run any container runtime test**.
+
+Verified GitHub Actions runs (checked via `gh run view`, `headSha` and job conclusions confirmed):
+
+- Commit `f569ec6c5fce613588bcb589be08cd57465a39b7`: run `52301366688` (`2026-12-28`) — `verify` and `docker-build` both `success`, no steps skipped.
+- Commit `24e19ff2c5973397d5b951342dbb1c3338369ff5`: run `51916194975` (`2026-12-26`) — `verify` and `docker-build` both `success`.
+
+Local Docker status (2026-12-28): `docker compose config --quiet` passed (exit `0`), but `docker build -t prelaunch-security-toolkit:local .` failed (exit `1`) with `failed to connect to the docker API at unix:///Users/anirudhm/.docker/run/docker.sock` (`no such file or directory`). Local image build and container runtime execution are therefore **UNVERIFIED**.
 
 ## Docker and CI
 
@@ -419,7 +442,7 @@ docker compose run --rm toolkit
 docker compose up --build plantly
 ```
 
-> **Docker verification status:** CI `docker-build` job performs `docker build` only (no container runtime test). Locally, `docker compose config --quiet` passed, but the Docker daemon socket was unavailable, so image build and container execution were **UNVERIFIED**.
+> **Docker verification status:** CI `docker-build` runs `docker build -t prelaunch-security-toolkit:ci .` only — an image build, **not** a container runtime test (passed on `f569ec6`, run `52301366688`, and on `24e19ff`, run `51916194975`). Locally on 2026-12-28, `docker compose config --quiet` passed, but `docker build -t prelaunch-security-toolkit:local .` failed because the Docker daemon socket was unavailable, so local image build and container execution remain **UNVERIFIED**.
 
 ## Roadmap
 
