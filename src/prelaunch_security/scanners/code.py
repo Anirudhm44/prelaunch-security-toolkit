@@ -29,10 +29,12 @@ TOOLKIT_HARNESS = frozenset({"templates.py", "conftest.py"})
 def run(root: str | Path) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     hits: dict[str, list[str]] = {"07": [], "10": [], "20": [], "B2": []}
+    scanned = 0
     for path in iter_text_files(root):
         if (path.name in DOC_FILES or path.name in TOOLKIT_HARNESS
                 or path.name.startswith("test_") or "scanners/code.py" in str(path)):
             continue
+        scanned += 1
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
@@ -56,6 +58,9 @@ def run(root: str | Path) -> list[dict[str, Any]]:
         places = hits[cid]
         if places:
             out.append(finding(cid, sev, "FAIL", f"{label} at " + ", ".join(places[:8]), action))
+        elif not scanned:
+            out.append(finding(cid, sev, "MANUAL", f"NOT RUN: no source files to scan for {label.lower()}",
+                               "Point --path at the application source tree, then re-run the audit."))
         else:
             out.append(finding(cid, sev, "PASSED", f"No {label.lower()} patterns found in scanned source"))
     return out

@@ -61,6 +61,22 @@ FIX
 - Create one reusable server helper (requireUser() / getCurrentUser()) invoked at the top of every protected handler; return 401 when there is no valid session.
 - Remove security decisions that rely only on client-side code.
 - With Supabase on the server, use a method that re-validates with the auth server (getUser / getClaims), not one that trusts the cookie as-is.
+
+VERIFY
+Copy an authenticated request as cURL, remove the cookie/Authorization header, and confirm every protected endpoint returns 401. With two test users, replay A's request with B's ID and confirm 403/404. Log out and confirm the old session is rejected on the server, and that sign-up/login errors never disclose whether an email exists.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 02 · Hide API keys (CRITICAL, 15-30 MIN)
@@ -83,6 +99,19 @@ FIX
 
 IMPORTANT
 Deleting a key from code does not un-leak it. List every secret that has EVER appeared in client code or a public repo for rotation (Check 25).
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 03 · Secure my database (CRITICAL, 30-60 MIN)
@@ -109,6 +138,19 @@ Write the missing policies/rules and ownership checks. Show every policy in full
 
 VERIFY
 Produce a two-test-user script proving A cannot read, update or delete B's rows or files, and that a signed-out visitor using only the public key gets nothing private.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 04 · Enforce HTTPS (HIGH, 10-20 MIN)
@@ -134,6 +176,19 @@ FIX
 
 VERIFY
 Provide curl commands demonstrating the redirect and HSTS header, plus steps to check the console for mixed-content warnings.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 05 · Hash passwords (CRITICAL, 15-30 MIN)
@@ -159,6 +214,19 @@ FIX
 
 VERIFY
 Show the shape of a stored hash and provide a test proving a correct password logs in, a wrong one fails, and the plaintext appears in no log output.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 06 · Validate my forms server-side (HIGH, 20-45 MIN)
@@ -183,6 +251,19 @@ FIX
 
 VERIFY
 Write tests sending a negative quantity, a 100,000-character string, a wrong type, a missing required field, and an extra "role":"admin" field. Each must be rejected or ignored, and nothing invalid may reach the database.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 07 · Protect against XSS (HIGH, 20-40 MIN)
@@ -207,6 +288,19 @@ FIX
 
 VERIFY
 Write tests submitting <img src=x onerror=alert(1)>, "><svg onload=alert(1)> and javascript:alert(1) through each affected input and assert they render as harmless text.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 08 · Log and monitor suspicious activity (MEDIUM, 20-40 MIN)
@@ -229,6 +323,19 @@ FIX
 
 DELIVER
 A one-page SECURITY_RUNBOOK.md: where logs live, how to search one user's activity, what each alert means, and the first three actions when one fires.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 09 · Lock down my admin routes (CRITICAL, 20-40 MIN)
@@ -254,6 +361,19 @@ FIX
 
 VERIFY
 Provide tests proving signed-out -> 401, normal user -> 403 on every admin page and endpoint, admin -> allowed, and that a user cannot self-promote via profile or metadata edits.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 10 · Use parameterized queries (CRITICAL, 15-30 MIN)
@@ -280,6 +400,19 @@ FIX
 
 VERIFY
 Write tests sending ' OR '1'='1, '; DROP TABLE users; -- and {"$ne": null} to every affected input; each must return a normal empty/400 response, never extra data or database errors.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 11 · Check my environment variables (CRITICAL, 15-25 MIN)
@@ -305,6 +438,19 @@ FIX
 
 REPORT
 List every variable that may have been exposed (public prefix, committed file, logs) for rotation in Check 25.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 12 · Add rate limiting (HIGH, 20-40 MIN)
@@ -335,6 +481,19 @@ FIX
 
 VERIFY
 Provide a script firing requests at each limited endpoint on localhost or staging and showing the switch to 429.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 13 · Restrict my CORS settings (MEDIUM, 10-20 MIN)
@@ -359,6 +518,19 @@ FIX
 
 VERIFY
 Give curl commands showing an allowed origin receives CORS headers and an unknown origin does not.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 14 · Add security headers (MEDIUM, 20-45 MIN)
@@ -389,6 +561,19 @@ Ship CSP first as Content-Security-Policy-Report-Only, list what would be blocke
 
 VERIFY
 Give the curl command to confirm every header and the expected securityheaders.com grade.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 15 · Secure my session cookies (HIGH, 15-25 MIN)
@@ -414,6 +599,19 @@ FIX
 
 VERIFY
 List final cookies with their flags and provide a test proving a logged-out cookie no longer works.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 16 · Add CSRF protection (HIGH, 15-30 MIN)
@@ -440,6 +638,19 @@ FIX
 
 VERIFY
 Write a test sending a state-changing request with a foreign Origin and no CSRF token and confirm rejection, while the real UI still works.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 17 · Make password-reset links expire (HIGH, 15-30 MIN)
@@ -469,6 +680,19 @@ FIX (for Supabase/Clerk/Firebase, show the provider settings to check and only c
 
 VERIFY
 Tests proving a used token fails, an expired token fails, an older token fails after a newer one is issued, responses for real and fake emails are identical, and a forged Host header does not change the link domain.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 18 · Restrict file upload types and sizes (HIGH, 20-45 MIN)
@@ -494,6 +718,19 @@ FIX (all checks enforced server-side or in storage policies, never browser-only)
 
 VERIFY
 Tests uploading a renamed .html, a script-bearing .svg, an oversized file and a ../ filename; all must be rejected or neutralised.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 19 · Verify prices and payments (CRITICAL, 30-60 MIN)
@@ -520,6 +757,19 @@ FIX
 
 VERIFY
 Tests for a tampered price, negative quantity, reused coupon, direct success URL, unsigned/forged webhook, and duplicate webhook delivery. Provide provider CLI/dashboard steps to send test webhooks (e.g. stripe listen / stripe trigger).
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 20 · Disable production debug mode (HIGH, 10-20 MIN)
@@ -543,6 +793,19 @@ FIX
 
 VERIFY
 Provide curl commands triggering a 404, a 500 and a validation error in production showing no stack traces, paths, queries or versions.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 21 · Update vulnerable dependencies (HIGH, 20-60 MIN)
@@ -569,6 +832,19 @@ FIX
 
 REPORT
 What was upgraded, what remains (with reasons such as "no fix available" or "dev-only, not shipped"), and anything suspicious in the dependency list.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 22 · Remove unused packages (MEDIUM, 15-30 MIN)
@@ -592,6 +868,19 @@ FIX
 
 REPORT
 Table: item · type (package/route/file/script/env var/key) · evidence it is unused · action taken. List keys or OAuth apps to revoke in their dashboards.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 23 · Check for exposed files (CRITICAL, 10-20 MIN)
@@ -618,6 +907,19 @@ DELIVER
 scripts/check-exposed.sh taking my domain as an argument and requesting:
 /.env /.env.local /.env.production /.env.development /.env.backup /.env.bak /.env.old /.git/config /.git/HEAD /.gitignore /.DS_Store /.vscode/settings.json /.idea/workspace.xml /backup.zip /backup.tar.gz /db.sql /dump.sql /database.sql /database.sqlite /data.db /config.json /config.yml /docker-compose.yml /.npmrc /phpinfo.php /server-status /swagger.json /openapi.json /graphql
 plus any .map files under static assets. Highlight any 200. Only run against my own domain.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 24 · Scan my Git history for leaked secrets (CRITICAL, 15-30 MIN)
@@ -640,6 +942,19 @@ FIX
 4. ONLY AFTER rotation, and only if I want it: explain git filter-repo history purging, its impact (rewritten hashes, force-push, collaborators must re-clone), and how to ask GitHub to clear cached views for a public repo.
 
 NEVER print full secret values in your reply.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 25 · Revoke and replace compromised keys (CRITICAL, 20-60 MIN)
@@ -666,6 +981,19 @@ g) Side effects: rotating JWT/session secret logs everyone out; rotating a DB pa
 
 STEP 4: HARDEN
 Read every credential from environment variables, remove fallback values, and create SECRETS.md (names, purpose, owner, where stored, last rotated; NEVER values). Never ask me to paste secret values and never print them.
+
+HOW TO WORK
+1. Audit first; show the findings before making large changes.
+2. Fix Critical and High issues directly. Ask before any change users would notice (signing users out, disabling a feature, changing a flow).
+3. Fix the root cause with the smallest safe change; do not remove features, weaken other protections, or leave 'TODO: secure later' comments.
+4. If adding a package, name it, explain why, and confirm it is a genuine, maintained package (not a look-alike).
+5. Never print real secret values; refer to credentials by variable name.
+6. For settings outside the code (dashboards, hosting), give exact click-by-click instructions.
+
+FINISH WITH
+- Findings table: issue · file:line · severity · status (Fixed / Needs my action / Not applicable).
+- List of files changed.
+- How to verify the fix yourself in under 5 minutes.
 ```
 
 ## CHECK 26 · Run a thorough security review (REVIEW, 45-90 MIN)

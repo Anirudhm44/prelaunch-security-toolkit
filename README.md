@@ -180,7 +180,9 @@ python -m prelaunch_security prompts --out SECURITY_PROMPTS.md
    python -m prelaunch_security check-exposed http://127.0.0.1:3000
    python -m prelaunch_security assessment import-audit 1
    ```
-   `audit --url` and `check-exposed` are restricted to `localhost`, `127.0.0.1`, `::1`, or hosts explicitly listed in `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging). They only work for targets you own/have written permission to test and that are covered by the assessment's declared scope and `--authorized` confirmation.
+   `audit --url` and `check-exposed` are restricted to `localhost`, `127.0.0.1`, `::1`, or hosts explicitly listed in `PRELAUNCH_ALLOWED_PROBE_HOSTS` (your own staging). Every request and every redirect hop is validated against this allowlist before it is sent; redirects to disallowed hosts are refused without being requested. They only work for targets you own/have written permission to test and that are covered by the assessment's declared scope and `--authorized` confirmation.
+
+   Live CORS, CSRF and login rate-limit probes never assume framework routes: pass `--cors-path`, `--csrf-path` and `--login-path` (or `PRELAUNCH_PROBE_CORS_PATH`, `PRELAUNCH_PROBE_CSRF_PATH`, `PRELAUNCH_PROBE_LOGIN_PATH`). When a route is not configured or returns `404`, the probe reports `MANUAL` (`NOT RUN`) rather than `PASSED` or `FAIL`.
 
    **Optional demonstration (included Plantly reference app, not your application):** to exercise probes against the bundled Plantly target:
    ```bash
@@ -188,8 +190,9 @@ python -m prelaunch_security prompts --out SECURITY_PROMPTS.md
    # set PLANTLY_SECRET_KEY and PLANTLY_WEBHOOK_SECRET to random 32+ byte values
    export $(grep -v '^#' .env | xargs)
    python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765
-   # second terminal:
-   python -m prelaunch_security audit --path . --url http://127.0.0.1:8765
+   # second terminal (Plantly demo routes configured explicitly):
+   python -m prelaunch_security audit --path . --url http://127.0.0.1:8765 \
+     --cors-path /api/products --csrf-path /api/plants --login-path /api/auth/login
    python -m prelaunch_security check-exposed http://127.0.0.1:8765
    ```
    `--vulnerable` teaching mode is restricted to `127.0.0.1` (`--host 127.0.0.1`) and refuses non-localhost binds.
@@ -235,7 +238,7 @@ All commands below match `python -m prelaunch_security <command> --help`. Exit c
 
 | Command | Example | Behavior |
 |---|---|---|
-| `audit` | `python -m prelaunch_security audit --path .` | Static scanners + Git-history scan, recorded in SQLite; `--url` adds live probes, `--no-history`, `--no-rate-limit-probe`, `--json`, `--state-db` available |
+| `audit` | `python -m prelaunch_security audit --path .` | Static scanners + Git-history scan, recorded in SQLite; `--url` adds live probes (`--cors-path`, `--csrf-path`, `--login-path` configure CORS/CSRF/login routes), `--no-history`, `--no-rate-limit-probe`, `--json`, `--state-db` available |
 | `check-exposed` | `python -m prelaunch_security check-exposed http://127.0.0.1:8765` | Probes sensitive paths on your own domain or localhost |
 | `serve-plantly` | `python -m prelaunch_security serve-plantly --host 127.0.0.1 --port 8765` | Runs the hardened reference app; `--vulnerable` enables localhost-only teaching mode |
 
@@ -281,6 +284,18 @@ Every assessment command accepts `--state-db <path>` to target a separate SQLite
 | VERIFY | 1 | 27 |
 
 Areas: `IDENTITY & ACCESS` (5), `DATA & INPUTS` (6), `NETWORK & BROWSER` (5), `SECRETS & KEYS` (4), `DEPLOYMENT & SUPPLY CHAIN` (4), `MONITORING & RESPONSE` (3).
+
+### Automated vs. manual checks
+
+Based on the scanners in `src/prelaunch_security/scanners/`, the checks fall into these groups (some checks have both static and live coverage):
+
+| Coverage | Checks | Evidence source |
+|---|---|---|
+| Static (source, config and Git history) | 02, 07, 10, 11, 20, 21, 22, 23, 24, B2 | `scanners/secrets.py`, `scanners/code.py`, `scanners/deps.py`, `scanners/exposed.py` |
+| Live (HTTP probes on allowlisted hosts only) | 04, 12, 13, 14, 16, 20, 23 | `scanners/http_probe.py`, `scripts/check-exposed.sh` |
+| Manual (code review, provider dashboards or app-specific tests) | 01, 03, 05, 06, 08, 09, 15, 17, 18, 19, 25, 26, 27, B1, B3, B4, B5, B6, B7 | `prelaunch_security prompt <id>` and `docs/CHECKS_REFERENCE.md` |
+
+`audit --path` runs the static scanners; add `--url http://127.0.0.1:<port>` to also run the live probes. A `PASSED` finding means only that a heuristic found no issue in the files it scanned; when there are no relevant files to scan, the audit reports `MANUAL` (`NOT RUN`) instead of `PASSED`. Manual checks are never marked `PASSED` by automated scanners.
 
 Full titles, severities, durations, self-checks, done-when criteria, and source notes are in `docs/CHECKS_REFERENCE.md` and `data/checks.json`; use `prelaunch_security list` and `prelaunch_security show <id>` for interactive detail.
 

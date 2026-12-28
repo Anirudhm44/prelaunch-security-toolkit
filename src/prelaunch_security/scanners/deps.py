@@ -84,6 +84,9 @@ def run(root: str | Path) -> list[dict[str, Any]]:
     if unused:
         out.append(finding("22", "MEDIUM", "FAIL", "Possibly unused Python dependencies: " + ", ".join(unused),
                            "Verify with deptry/knip, remove unused packages, then rebuild and run tests."))
+    elif not direct:
+        out.append(finding("22", "MEDIUM", "MANUAL", "NOT RUN: no dependency declarations found to check for unused packages",
+                           "Add requirements.txt / pyproject.toml / package.json, then re-run the audit."))
     else:
         out.append(finding("22", "MEDIUM", "PASSED", "No obviously unused Python dependencies detected"))
     return out

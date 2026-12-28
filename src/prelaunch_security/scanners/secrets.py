@@ -177,6 +177,7 @@ def scan_git_history(root: str | Path) -> list[dict[str, Any]]:
 def run(root: str | Path, *, scan_history: bool = True) -> list[dict[str, Any]]:
     root = Path(root)
     out: list[dict[str, Any]] = []
+    has_files = bool(iter_text_files(root))
     # Do not flag the toolkit's own pattern catalog, detector source or test fixtures as real leaks.
     doc_or_detector = {"checks.json", "SECURITY_PROMPTS.md", "CHECKS_REFERENCE.md",
                        "build_catalog.py", "PDF_CONTENT_INVENTORY.md", "secrets.py"}
@@ -185,13 +186,27 @@ def run(root: str | Path, *, scan_history: bool = True) -> list[dict[str, Any]]:
                 if not any(name in f["evidence"] for name in doc_or_detector)
                 and not (Path(f["evidence"].split(":")[0]).resolve().name.startswith("test_")
                          and root_resolved in Path(f["evidence"].split(":")[0]).resolve().parents)]
-    if not any(f["check_id"] == "02" for f in filtered):
-        filtered.append(finding("02", "CRITICAL", "PASSED", "No secret patterns found in source files"))
-    if not any(f["check_id"] == "11" and "fallback" in f["evidence"] for f in filtered):
-        filtered.append(finding("11", "CRITICAL", "PASSED", "No insecure environment-variable fallbacks found"))
+    if not has_files:
+        filtered = [
+            finding("02", "CRITICAL", "MANUAL", "NOT RUN: no source files to scan for secret patterns",
+                    "Point --path at the application source tree, then re-run the audit."),
+            finding("11", "CRITICAL", "MANUAL", "NOT RUN: no source files to scan for environment-variable fallbacks",
+                    "Point --path at the application source tree, then re-run the audit."),
+        ]
+    else:
+        if not any(f["check_id"] == "02" for f in filtered):
+            filtered.append(finding("02", "CRITICAL", "PASSED", "No secret patterns found in source files"))
+        if not any(f["check_id"] == "11" and "fallback" in f["evidence"] for f in filtered):
+            filtered.append(finding("11", "CRITICAL", "PASSED", "No insecure environment-variable fallbacks found"))
     out.extend(filtered)
     out.extend(scan_gitignore(root))
-    out.extend(scan_tracked_env(root))
+    tracked = scan_tracked_env(root)
+    if not has_files:
+        tracked = [f if f["status"] != "PASSED" else
+                   finding("11", "CRITICAL", "MANUAL", "NOT RUN: no source files to establish tracked env scope",
+                           "Point --path at the application source tree, then re-run the audit.")
+                   for f in tracked]
+    out.extend(tracked)
     if scan_history:
         hist = scan_git_history(root)
         hist = [f for f in hist if f["status"] != "FAIL" or "test_" not in f["evidence"]]

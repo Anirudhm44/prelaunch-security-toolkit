@@ -5,8 +5,11 @@ import json
 import os
 import subprocess
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import socket
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from pathlib import Path
+
+import pytest
 
 from prelaunch_security import about, cli
 from prelaunch_security.assessment import AssessmentManager
@@ -208,3 +211,276 @@ def test_check_exposed_script_follows_allowed_redirect_only():
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+_PROBE_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'",
+    "Strict-Transport-Security": "max-age=63072000",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+
+
+def _start_probe_server(app_fn):
+    """Start a local-only HTTP server running app_fn(method, path, headers, body)."""
+    log: list[tuple[str, str]] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def _handle(self):
+            length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(length) if length else b""
+            log.append((self.command, self.path))
+            status, extra_headers, payload = app_fn(self.command, self.path, self.headers, body)
+            self.send_response(status)
+            for key, value in {**_PROBE_HEADERS, **(extra_headers or {})}.items():
+                self.send_header(key, value)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        do_GET = do_POST = do_HEAD = _handle
+
+        def log_message(self, *args):
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, thread, log
+
+
+def _stop_probe_server(server, thread):
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=2)
+
+
+def _no_env_routes(monkeypatch):
+    for name in ("PRELAUNCH_PROBE_CORS_PATH", "PRELAUNCH_PROBE_CSRF_PATH", "PRELAUNCH_PROBE_LOGIN_PATH"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("PRELAUNCH_ALLOWED_PROBE_HOSTS", raising=False)
+
+
+def test_http_probe_redirect_to_disallowed_host_never_sends_request():
+    def target_app(method, path, headers, body):
+        return 200, {}, b'{"ok": true}'
+
+    target_srv, target_thread, target_log = _start_probe_server(target_app)
+    target_url = f"http://user:pass@127.0.0.1:{target_srv.server_port}/landing"
+
+    def source_app(method, path, headers, body):
+        return 302, {"Location": target_url}, b""
+
+    source_srv, source_thread, _ = _start_probe_server(source_app)
+    source_base = f"http://127.0.0.1:{source_srv.server_port}"
+    try:
+        with pytest.raises(PermissionError):
+            http_probe._request(source_base + "/")
+        assert target_log == []
+
+        findings = http_probe.run(
+            source_base,
+            routes={"cors": "/cors", "csrf": "/csrf", "login": "/login"},
+        )
+        assert findings
+        assert all(f["status"] == "MANUAL" for f in findings), findings
+        assert any("Refusing to probe" in f["evidence"] for f in findings), findings
+        assert target_log == [], target_log
+    finally:
+        _stop_probe_server(source_srv, source_thread)
+        _stop_probe_server(target_srv, target_thread)
+
+
+def test_http_probe_redirect_to_lookalike_host_never_resolves_or_connects(monkeypatch):
+    _no_env_routes(monkeypatch)
+    lookups: list[str] = []
+    real_getaddrinfo = socket.getaddrinfo
+
+    def recording_getaddrinfo(host, port, *args, **kwargs):
+        lookups.append(str(host))
+        return real_getaddrinfo(host, port, *args, **kwargs)
+
+    def target_app(method, path, headers, body):
+        return 200, {}, b'{"ok": true}'
+
+    target_srv, target_thread, target_log = _start_probe_server(target_app)
+
+    def source_app(method, path, headers, body):
+        return 302, {"Location": f"http://localhost.example.invalid:{target_srv.server_port}/landing"}, b""
+
+    source_srv, source_thread, _ = _start_probe_server(source_app)
+    source_base = f"http://127.0.0.1:{source_srv.server_port}"
+    monkeypatch.setattr(socket, "getaddrinfo", recording_getaddrinfo)
+    try:
+        findings = http_probe.run(source_base)
+        assert "localhost.example.invalid" not in lookups, lookups
+        assert target_log == [], target_log
+        assert all(f["status"] != "PASSED" for f in findings), findings
+        assert any(f["status"] == "MANUAL" and "Refusing to probe" in f["evidence"] for f in findings)
+    finally:
+        _stop_probe_server(source_srv, source_thread)
+        _stop_probe_server(target_srv, target_thread)
+
+
+def test_http_probe_follows_allowed_local_redirect():
+    def target_app(method, path, headers, body):
+        return 200, {}, b'{"ok": true}'
+
+    target_srv, target_thread, target_log = _start_probe_server(target_app)
+    target_base = f"http://127.0.0.1:{target_srv.server_port}"
+
+    def source_app(method, path, headers, body):
+        if path == "/":
+            return 302, {"Location": target_base + "/"}, b""
+        return 404, {}, b"not found"
+
+    source_srv, source_thread, _ = _start_probe_server(source_app)
+    source_base = f"http://127.0.0.1:{source_srv.server_port}"
+    try:
+        status, headers, _ = http_probe._request(source_base + "/")
+        assert status == 200
+        assert ("GET", "/") in target_log
+        findings = http_probe.run(
+            source_base,
+            routes={"cors": "/cors", "csrf": "/csrf", "login": "/login"},
+        )
+        assert any(f["check_id"] == "14" and f["status"] == "PASSED" for f in findings), findings
+    finally:
+        _stop_probe_server(source_srv, source_thread)
+        _stop_probe_server(target_srv, target_thread)
+
+
+def _plantly_like_app(method, path, origin=None):
+    if path == "/":
+        return 200, {}, b"<html>ok</html>"
+    if path in ("/api/me", "/api/products"):
+        headers = {}
+        if path == "/api/products" and origin:
+            headers["Access-Control-Allow-Origin"] = origin
+        return 200, headers, b"{}"
+    if path == "/api/plants" and method == "POST":
+        return 401, {}, b"unauthorized"
+    if path == "/api/auth/login" and method == "POST":
+        return 429, {"Retry-After": "60"}, b"rate limited"
+    return 404, {}, b"not found"
+
+
+def test_http_probe_default_routes_are_not_assumed(monkeypatch):
+    _no_env_routes(monkeypatch)
+
+    def app(method, path, headers, body):
+        origin = headers.get("Origin")
+        status, extra, payload = _plantly_like_app(method, path, origin)
+        return status, extra, payload
+
+    server, thread, log = _start_probe_server(app)
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        findings = http_probe.run(base, routes={})
+        for cid in ("13", "16", "12"):
+            related = [f for f in findings if f["check_id"] == cid]
+            assert related, cid
+            assert all(f["status"] == "MANUAL" for f in related), (cid, related)
+            assert all("NOT RUN" in f["evidence"] for f in related), (cid, related)
+        requested = [p for _, p in log]
+        for assumed in ("/api/me", "/api/products", "/api/plants", "/api/auth/login"):
+            assert assumed not in requested, (assumed, requested)
+    finally:
+        _stop_probe_server(server, thread)
+
+
+def test_http_probe_configured_route_404_reports_manual(monkeypatch):
+    _no_env_routes(monkeypatch)
+
+    def app(method, path, headers, body):
+        status, extra, payload = _plantly_like_app(method, path, headers.get("Origin"))
+        return status, extra, payload
+
+    server, thread, log = _start_probe_server(app)
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        findings = http_probe.run(
+            base,
+            routes={"cors": "/missing-cors", "csrf": "/missing-csrf", "login": "/missing-login"},
+        )
+        for cid in ("13", "16", "12"):
+            related = [f for f in findings if f["check_id"] == cid]
+            assert related, cid
+            assert all(f["status"] == "MANUAL" for f in related), (cid, related)
+            assert all("NOT RUN" in f["evidence"] for f in related), (cid, related)
+        assert sum(1 for _, p in log if p == "/missing-login") == 1, log
+    finally:
+        _stop_probe_server(server, thread)
+
+
+def test_http_probe_custom_routes_are_probed_when_configured(monkeypatch):
+    _no_env_routes(monkeypatch)
+
+    def app(method, path, headers, body):
+        origin = headers.get("Origin")
+        base = f"http://{headers.get('Host')}"
+        if path == "/":
+            return 200, {}, b"ok"
+        if path == "/custom/cors" and method == "GET":
+            extra = {"Access-Control-Allow-Origin": base} if origin == base else {}
+            return 200, extra, b"{}"
+        if path == "/custom/items" and method == "POST":
+            return (403 if origin and origin != base else 200), {}, b"{}"
+        if path == "/custom/login" and method == "POST":
+            return 429, {"Retry-After": "60"}, b"rate limited"
+        return 404, {}, b"not found"
+
+    server, thread, log = _start_probe_server(app)
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        findings = http_probe.run(
+            base,
+            routes={"cors": "/custom/cors", "csrf": "/custom/items", "login": "/custom/login"},
+        )
+        for cid in ("13", "16", "12"):
+            statuses = {f["status"] for f in findings if f["check_id"] == cid}
+            assert statuses == {"PASSED"}, (cid, findings)
+        requested = [p for _, p in log]
+        assert "/custom/cors" in requested and "/custom/items" in requested and "/custom/login" in requested
+        for assumed in ("/api/me", "/api/products", "/api/plants", "/api/auth/login"):
+            assert assumed not in requested, (assumed, requested)
+    finally:
+        _stop_probe_server(server, thread)
+
+
+def test_cli_audit_route_flags_pass_configured_routes(tmp_path, capsys, monkeypatch):
+    _no_env_routes(monkeypatch)
+    import json
+    from prelaunch_security import cli
+
+    def app(method, path, headers, body):
+        origin = headers.get("Origin")
+        base = f"http://{headers.get('Host')}"
+        if path == "/custom/cors" and method == "GET":
+            return 200, ({"Access-Control-Allow-Origin": base} if origin == base else {}), b"{}"
+        if path == "/custom/items" and method == "POST":
+            return (403 if origin and origin != base else 200), {}, b"{}"
+        if path == "/custom/login" and method == "POST":
+            return 429, {"Retry-After": "60"}, b"rate limited"
+        return 404, {}, b"not found"
+
+    server, thread, log = _start_probe_server(app)
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        rc = cli.main([
+            "audit", "--path", str(tmp_path), "--url", base,
+            "--cors-path", "/custom/cors", "--csrf-path", "/custom/items", "--login-path", "/custom/login",
+            "--no-history", "--json", "--state-db", str(tmp_path / "s.db"),
+        ])
+        assert rc == 0
+        findings = json.loads(capsys.readouterr().out)["findings"]
+        for cid in ("13", "16", "12"):
+            statuses = {f["status"] for f in findings if f["check_id"] == cid}
+            assert statuses == {"PASSED"}, (cid, findings)
+        requested = [p for _, p in log]
+        assert "/custom/cors" in requested and "/custom/items" in requested and "/custom/login" in requested
+    finally:
+        _stop_probe_server(server, thread)

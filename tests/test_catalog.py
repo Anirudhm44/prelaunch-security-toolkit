@@ -75,3 +75,37 @@ def test_catalog_bundled_for_non_editable_install():
     assert bundled.is_file()
     assert json.loads(bundled.read_text(encoding="utf-8")) == catalog.load_catalog()
     assert catalog.catalog_path().is_file()
+
+
+def test_prompts_include_how_to_work_and_finish_with_for_checks_01_to_25():
+    cat = catalog.load_catalog()
+    export = catalog.export_prompts()
+    for c in cat["checks"]:
+        if int(c["id"]) > 25:
+            continue
+        prompt = catalog.prompt_for(c["id"])
+        assert c["how_to_work"] and c["finish_with"], c["id"]
+        for line in c["how_to_work"] + c["finish_with"]:
+            assert line in prompt, (c["id"], line)
+            assert line in export, (c["id"], line)
+
+
+def test_check_01_prompt_has_verify_step():
+    assert "\nVERIFY\n" in catalog.prompt_for("01")
+
+
+def test_readme_lists_automated_and_manual_checks():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rows = {}
+    for line in readme.splitlines():
+        if line.startswith("| Static") or line.startswith("| Live") or line.startswith("| Manual"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            ids = set(re.findall(r"\b(?:0[1-9]|1[0-9]|2[0-7]|B[1-7])\b", cells[1]))
+            rows[cells[0].split()[0]] = ids
+    assert set(rows) >= {"Static", "Live", "Manual"}, rows
+    all_ids = {f"{i:02d}" for i in range(1, 28)} | {f"B{i}" for i in range(1, 8)}
+    assert rows["Manual"] == {"01", "03", "05", "06", "08", "09", "15", "17", "18", "19",
+                              "25", "26", "27", "B1", "B3", "B4", "B5", "B6", "B7"}, rows["Manual"]
+    assert rows["Static"] == {"02", "07", "10", "11", "20", "21", "22", "23", "24", "B2"}, rows["Static"]
+    assert rows["Live"] == {"04", "12", "13", "14", "16", "20", "23"}, rows["Live"]
+    assert all_ids == rows["Static"] | rows["Live"] | rows["Manual"]

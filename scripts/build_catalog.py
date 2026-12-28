@@ -56,6 +56,15 @@ Then rank your TOP 5 security concerns in plain English, each mapped to a check 
 CHECKS: list[dict] = []
 
 
+def _with_working_rules(prompt: str, cid: int) -> str:
+    """Include how_to_work and finish_with in prompts for checks 01-25."""
+    if cid > 25:
+        return prompt
+    how = "\n".join(f"{i}. {line}" for i, line in enumerate(HOW_TO_WORK, 1))
+    finish = "\n".join(f"- {line}" for line in FINISH_WITH)
+    return f"{prompt}\n\nHOW TO WORK\n{how}\n\nFINISH WITH\n{finish}"
+
+
 def add(
     cid: str,
     title: str,
@@ -88,7 +97,7 @@ def add(
             finish_with=FINISH_WITH if int(cid) <= 25 else [],
             done_when=done_when,
             watch_out_for=watch_out_for,
-            prompt=prompt.strip(),
+            prompt=_with_working_rules(prompt.strip(), int(cid)),
             automated_verification=verification,
         )
     )
@@ -114,7 +123,10 @@ AUDIT
 FIX
 - Create one reusable server helper (requireUser() / getCurrentUser()) invoked at the top of every protected handler; return 401 when there is no valid session.
 - Remove security decisions that rely only on client-side code.
-- With Supabase on the server, use a method that re-validates with the auth server (getUser / getClaims), not one that trusts the cookie as-is.""",
+- With Supabase on the server, use a method that re-validates with the auth server (getUser / getClaims), not one that trusts the cookie as-is.
+
+VERIFY
+Copy an authenticated request as cURL, remove the cookie/Authorization header, and confirm every protected endpoint returns 401. With two test users, replay A's request with B's ID and confirm 403/404. Log out and confirm the old session is rejected on the server, and that sign-up/login errors never disclose whether an email exists.""",
     "tests/test_plantly_auth.py::test_protected_endpoints_require_auth",
 )
 

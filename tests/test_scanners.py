@@ -118,6 +118,26 @@ def test_exposed_scanner_checks_public_dirs_and_script():
     assert any(f["status"] == "PASSED" and ".dockerignore excludes" in f["evidence"] for f in findings)
 
 
+def test_audit_never_passes_without_relevant_files(tmp_path, capsys):
+    import json
+    from prelaunch_security import cli
+
+    (tmp_path / "photo.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    db = tmp_path / "state.db"
+    assert cli.main(["audit", "--path", str(tmp_path), "--no-history", "--json", "--state-db", str(db)]) == 0
+    findings = json.loads(capsys.readouterr().out)["findings"]
+    assert findings
+    assert all(f["status"] != "PASSED" for f in findings), findings
+    assert any(f["status"] == "MANUAL" for f in findings)
+
+
+def test_missing_check_exposed_script_does_not_fail_project(tmp_path):
+    findings = exposed_scan.run(tmp_path)
+    script_findings = [f for f in findings if "check-exposed.sh" in f["evidence"]]
+    assert script_findings
+    assert all(f["status"] != "FAIL" for f in script_findings), script_findings
+
+
 def test_http_probe_refuses_external_host():
     findings = http_probe.run("https://example.com")
     assert findings[0]["status"] == "MANUAL"

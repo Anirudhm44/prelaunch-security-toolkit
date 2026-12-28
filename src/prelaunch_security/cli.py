@@ -18,14 +18,15 @@ from .scanners import secrets as secrets_scan
 from .store import StateStore
 
 
-def _audit(path: Path, url: str | None, *, scan_history: bool = True, probe_rate_limit: bool = True) -> list[dict]:
+def _audit(path: Path, url: str | None, *, scan_history: bool = True, probe_rate_limit: bool = True,
+           routes: dict[str, str | None] | None = None) -> list[dict]:
     findings: list[dict] = []
     findings.extend(secrets_scan.run(path, scan_history=scan_history))
     findings.extend(code_scan.run(path))
     findings.extend(deps_scan.run(path))
     findings.extend(exposed_scan.run(path))
     if url:
-        findings.extend(http_probe.run(url, probe_login_rate_limit=probe_rate_limit))
+        findings.extend(http_probe.run(url, probe_login_rate_limit=probe_rate_limit, routes=routes))
     return findings
 
 
@@ -189,6 +190,9 @@ def _main(argv: list[str] | None = None) -> int:
     p.add_argument("--url", default=None)
     p.add_argument("--no-history", action="store_true")
     p.add_argument("--no-rate-limit-probe", action="store_true")
+    p.add_argument("--cors-path", default=None, help="Route for the CORS probe (NOT RUN if omitted or 404)")
+    p.add_argument("--csrf-path", default=None, help="POST route for the CSRF probe (NOT RUN if omitted or 404)")
+    p.add_argument("--login-path", default=None, help="Login POST route for the rate-limit probe (NOT RUN if omitted or 404)")
     p.add_argument("--json", action="store_true")
     p.add_argument("--state-db", default=None)
 
@@ -405,8 +409,11 @@ def _main(argv: list[str] | None = None) -> int:
             raise ValueError(f"--path does not exist: {target}")
         if not target.is_dir():
             raise ValueError(f"--path is not a directory: {target}")
+        routes = None
+        if args.cors_path or args.csrf_path or args.login_path:
+            routes = {"cors": args.cors_path, "csrf": args.csrf_path, "login": args.login_path}
         findings = _audit(target, args.url, scan_history=not args.no_history,
-                          probe_rate_limit=not args.no_rate_limit_probe)
+                          probe_rate_limit=not args.no_rate_limit_probe, routes=routes)
         st = store or StateStore()
         run_id = st.record_audit(str(target), args.url or "", findings)
         if args.json:
