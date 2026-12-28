@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -105,3 +107,104 @@ def test_sqlite_state_persists_across_instances(tmp_path):
     assert fake_secret not in ev["content"]
     assert "[REDACTED]" in ev["content"]
     assert len(reopened.findings(1)) == 1
+
+
+def _run_exposed_script(url: str) -> subprocess.CompletedProcess[str]:
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ)
+    env.pop("PRELAUNCH_ALLOWED_PROBE_HOSTS", None)
+    return subprocess.run(
+        ["bash", str(root / "scripts" / "check-exposed.sh"), url],
+        env=env, capture_output=True, text=True, timeout=60, check=False,
+    )
+
+
+class _LocalHandler(BaseHTTPRequestHandler):
+    requests: list[str] = []
+    redirect_to: str | None = None
+    redirect_sent = False
+
+    def do_GET(self):
+        type(self).requests.append(self.path)
+        if type(self).redirect_to and (type(self).redirect_to.startswith("ALL:") or not type(self).redirect_sent):
+            target = type(self).redirect_to.removeprefix("ALL:")
+            type(self).redirect_sent = True
+            self.send_response(302)
+            self.send_header("Location", target)
+            self.end_headers()
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def _start_local_handler():
+    class Handler(_LocalHandler):
+        requests = []
+        redirect_to = None
+        redirect_sent = False
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, thread, Handler
+
+
+def test_check_exposed_script_refuses_lookalike_and_userinfo_urls_before_request():
+    server, thread, handler = _start_local_handler()
+    try:
+        base = f"http://127.0.0.1:{server.server_port}"
+        urls = [
+            "http://localhost.example.invalid",
+            "http://localhost@example.invalid",
+            "http://127.0.0.1@example.invalid",
+            f"http://localhost@{base[7:]}",
+            f"http://user:pass@{base[7:]}",
+            "file:///etc/passwd",
+            "localhost.example.invalid",
+        ]
+        for url in urls:
+            assert not http_probe.is_allowed_host(url), url
+            result = _run_exposed_script(url)
+            assert result.returncode == 2, (url, result.stdout, result.stderr)
+            assert "REFUSED:" in result.stderr, (url, result.stderr)
+            assert "PASS:" not in result.stdout, (url, result.stdout)
+        assert handler.requests == [], handler.requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_check_exposed_script_refuses_redirect_to_disallowed_host():
+    server, thread, handler = _start_local_handler()
+    try:
+        handler.redirect_to = "ALL:http://localhost.example.invalid/.env"
+        result = _run_exposed_script(f"http://127.0.0.1:{server.server_port}")
+        assert result.returncode == 2, (result.stdout, result.stderr)
+        assert "REFUSED:" in result.stderr
+        assert "localhost.example.invalid" in result.stderr
+        assert "PASS:" not in result.stdout
+        assert len(handler.requests) == 1, handler.requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_check_exposed_script_follows_allowed_redirect_only():
+    server, thread, handler = _start_local_handler()
+    try:
+        base = f"http://127.0.0.1:{server.server_port}"
+        handler.redirect_to = f"{base}/safe"
+        result = _run_exposed_script(base)
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        assert "PASS:" in result.stdout
+        assert handler.requests[:2] == ["/.env", "/safe"], handler.requests
+        assert len(handler.requests) == 33, handler.requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
